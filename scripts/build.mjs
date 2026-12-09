@@ -1,0 +1,13 @@
+import { cp, mkdir, readFile, writeFile, rm } from 'node:fs/promises';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const dist = path.join(root, 'dist');
+await mkdir(dist, { recursive: true });
+const referenceOnly = new Set(['intro-video-new-xsGCcsK9.mp4', 'hero-video.mp4', 'envelope-video-f1CdBR2C.mp4', 'lembang-hero.png']);
+await cp(path.join(root, 'public'), dist, { recursive: true, filter: file => !referenceOnly.has(path.basename(file)) });
+for (const name of referenceOnly) await rm(path.join(dist, 'assets', name), { force: true });
+await cp(path.join(root, 'src'), path.join(dist, 'src'), { recursive: true });
+await rm(path.join(dist, 'src', 'index-Aqu1n6pc.js'), { force: true });
+await writeFile(path.join(dist, 'index.html'), await readFile(path.join(root, 'index.html')));
+console.log('Wedding Hills built to dist/ (bundled React runtime; no install required).');

@@ -1,0 +1,10 @@
+node_modules/
+dist/
+.openai/*.local.json
+*.log
+# Retained locally for reference; the Lembang edition uses new animated layers.
+public/assets/intro-video-new-xsGCcsK9.mp4
+public/assets/hero-video.mp4
+public/assets/envelope-video-f1CdBR2C.mp4
+public/assets/lembang-hero.png
+src/index-Aqu1n6pc.js

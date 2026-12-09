@@ -1,0 +1,588 @@
+/* Wedding Hills: the Fresco composition, reimagined in Lembang pink and green. */
+:root {
+  --background: 24 55% 96%; --card: 24 55% 96%; --popover: 24 55% 96%;
+  --foreground: 338 25% 30%; --heading: 338 25% 30%; --primary: 338 28% 42%;
+  --card-foreground: 338 25% 30%; --popover-foreground: 338 25% 30%;
+  --secondary: 345 42% 91%; --secondary-foreground: 338 25% 30%;
+  --muted: 344 32% 90%; --muted-foreground: 338 20% 39%;
+  --accent: 338 28% 42%; --accent-foreground: 24 55% 96%;
+  --olive: 338 28% 42%; --carbon: 338 25% 30%; --countdown: 338 28% 42%;
+  --sage: 133 23% 39%; --sage-dark: 133 24% 30%; --sage-light: 123 22% 57%;
+  --burgundy: 338 28% 42%; --burgundy-dark: 338 28% 34%; --burgundy-light: 344 35% 61%;
+  --ivory: 24 55% 96%; --cream: 345 42% 93%; --gold: 338 28% 42%;
+  --terracotta: 344 35% 61%; --rose-beat: 344 50% 67%; --border: 340 24% 78%;
+  --input: 340 24% 78%; --ring: 338 28% 42%; --champagne: 24 55% 96%;
+}
+html { scroll-padding-top: 32px; }
+button:focus-visible, a:focus-visible { outline: 2px solid #8d5367; outline-offset: 5px; }
+.hills-hero { position: relative; isolation: isolate; min-height: 760px; height: 100svh; overflow: hidden; background: #fbf1e9; }
+.hills-hero-art { position: absolute; inset: 0; height: 100%; width: 100%; object-fit: cover; object-position: center 44%; }
+.hills-hero-ivory-wash {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(ellipse at center 44%, rgba(251, 241, 233, 0.6) 0%, rgba(251, 241, 233, 0.2) 55%, transparent 80%);
+  opacity: 0;
+  transition: opacity 2s cubic-bezier(0.4, 0, 0.2, 1);
+  z-index: 1;
+}
+.hills-hero-ivory-wash.active { opacity: 1; }
+.hills-hero-copy { position: absolute; z-index: 3; top: 28%; left: 24%; right: 20%; bottom: 14%; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; color: hsl(var(--foreground)); }
+.hills-names { display: flex; flex-direction: column; align-items: center; font: 400 60px/.97 var(--font-display); margin-bottom: 22px; }
+.hills-ampersand { font-size: .5em; line-height: 1; margin: 8px 0; font-style: italic; }
+.hills-invite { font: 11px/1.8 var(--font-body); letter-spacing: .18em; }
+.hills-date { position: relative; display: flex; flex-direction: column; align-items: center; margin: 23px 0 15px; }
+.hills-date::before, .hills-date::after { content: ''; position: absolute; top: 14px; width: 58px; height: 46px; background: url('/assets/ramita-capullos.png') center/contain no-repeat; }
+.hills-date::before { right: calc(100% + 25px); transform: rotate(-80deg); }
+.hills-date::after { left: calc(100% + 25px); transform: scaleX(-1) rotate(-80deg); }
+.hills-month, .hills-year { font-size: 12px; letter-spacing: .3em; text-transform: uppercase; }
+.hills-day { font-size: 56px; line-height: 1.1; }
+.hills-weekday { font-size: 10px; letter-spacing: .3em; text-transform: uppercase; margin: 3px 0; }
+.hills-venue-label { font-size: 10px; letter-spacing: .23em; margin-top: 9px; }
+.hills-venue { font-size: 27px; margin-top: 5px; }
+.hills-scroll { position: absolute; bottom: 25px; left: calc(50% - 22px); z-index: 4; height: 44px; width: 44px; border-radius: 50%; background: #fff8eddf; color: #714552; border: 1px solid #71455230; }
+.hills-scroll span { display: block; animation: hills-arrow 2s ease-in-out infinite; }
+.hills-branch { position: absolute; z-index: 2; pointer-events: none; user-select: none; width: clamp(210px, 35vw, 510px); animation: hills-branch 10s ease-in-out infinite alternate; transform-origin: 5% 25%; }
+.hills-branch-top { top: -9%; left: -10%; }
+.hills-branch-bottom { bottom: -9%; left: -13%; animation-direction: alternate-reverse; animation-delay: -4s; }
+.hills-cloud { position: absolute; pointer-events: none; width: 400px; opacity: .65; animation: hills-cloud 30s ease-in-out infinite alternate; }
+.hills-cloud-one { top: -9%; right: -8%; }
+.hills-cloud-two { top: 12%; right: -20%; width: 280px; animation-duration: 39s; animation-direction: alternate-reverse; }
+.hills-hero-petals { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 4; }
+.hills-floating-petal { position: absolute; width: 17px; top: -35px; animation: hills-petal 20s linear infinite; opacity: .85; }
+
+/* Opening Video Overlay */
+.hills-opening {
+  position: fixed;
+  z-index: 100;
+  inset: 0;
+  overflow: hidden;
+  background: #fbf1e9;
+  contain: layout style paint;
+  opacity: 1;
+  transform: translateZ(0);
+  will-change: opacity;
+  transition: opacity 1.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.hills-opening-fading { opacity: 0; }
+.hills-opening-video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 44%;
+  background: #fbf1e9;
+  transform: translateZ(0);
+  backface-visibility: hidden;
+  will-change: transform;
+}
+
+/* Pause background animations while opaque opening overlay covers viewport */
+html.hills-opening-active .hills-hero .hills-cloud,
+html.hills-opening-active .hills-hero .hills-branch,
+html.hills-opening-active .hills-hero .hills-floating-petal,
+html.hills-opening-active .hills-hero .hills-scroll span,
+html.hills-opening-active img[src*='boda-indonesia'] {
+  animation-play-state: paused !important;
+}
+
+/* Ivory Fade Effect */
+.hills-ivory-fade {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(ellipse at center 44%, rgba(251, 241, 233, 0.95) 0%, rgba(251, 241, 233, 0.5) 55%, rgba(251, 241, 233, 0) 85%);
+  opacity: 0;
+  transform: translateZ(0);
+  will-change: opacity;
+  transition: opacity 1.2s cubic-bezier(0.4, 0, 0.2, 1);
+  z-index: 2;
+}
+.hills-ivory-fade-active { opacity: 1; }
+
+.hills-open-button { position: absolute; inset: 0; width: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; padding: 0 20px 9vh; background: transparent; transition: opacity .35s; z-index: 5; }
+.hills-open-caption { font-size: 24px; color: #623e4e; background: #fff6e9ed; padding: 15px 30px 2px; min-width: 280px; box-shadow: 0 4px 20px rgba(0,0,0,0.06); border-radius: 4px 4px 0 0; }
+.hills-open-hint { font-size: 10px; letter-spacing: .17em; text-transform: uppercase; color: #623e4e; background: #fff6e9ed; padding: 3px 25px 15px; min-width: 280px; box-shadow: 0 6px 20px rgba(0,0,0,0.06); border-radius: 0 0 4px 4px; }
+.hills-open-icon { display: none !important; }
+.hills-skip { position: absolute; right: 20px; bottom: 20px; color: #623e4e; background: #fff6e9e8; padding: 7px 14px; font-size: 11px; letter-spacing: .08em; z-index: 10; border-radius: 9999px; border: 1px solid #71455220; backdrop-filter: blur(4px); cursor: pointer; }
+
+/* Hide language switcher ID / EN */
+[class*="fixed top-4 right-4"] { display: none !important; }
+
+/* Islamic Quote Section (QS. Ar-Rum: 21) */
+.hills-quote-section { position: relative; background: transparent; }
+.hills-bismillah { font-family: 'Amiri', 'Traditional Arabic', 'Scheherazade New', serif; direction: rtl; letter-spacing: 0.04em; }
+.hills-quote-arabic {
+  font-family: 'Amiri', 'Traditional Arabic', 'Scheherazade New', serif;
+  direction: rtl;
+  font-size: clamp(21px, 4.2vw, 30px);
+  line-height: 2.3;
+  color: #4b3640;
+  letter-spacing: 0.02em;
+}
+.hills-quote-translation {
+  font-family: var(--font-body);
+  font-style: italic;
+  font-size: clamp(13px, 2.6vw, 15px);
+  line-height: 1.85;
+  color: #634351;
+}
+.hills-quote-ref {
+  font-family: var(--font-display);
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  font-size: 11px;
+  color: #8d5367;
+}
+
+/* Retain the original painted frame pieces, masks, and matching scroll geometry. */
+img[src*='marco-oliva'], img[src*='marco-arco-oliva'], img[src*='textura-oliva'] { filter: hue-rotate(280deg) saturate(.65) brightness(1.32); }
+[style*='marco-oliva'] { filter: hue-rotate(280deg) saturate(.65) brightness(1.32); }
+img[src*='cenefa-base'] { filter: hue-rotate(300deg) saturate(.65); }
+img[src*='marco-azul'] { filter: hue-rotate(315deg) saturate(.8); }
+img[src*='flor-almendro'], img[src*='flor-blanca'], img[src*='flor-son-bunyola'] { filter: sepia(.16) saturate(1.3) hue-rotate(305deg); }
+img[src*='boda-indonesia'] { animation: hills-guests 9s ease-in-out infinite alternate; transform-origin: center bottom; }
+@keyframes hills-branch { from { transform: rotate(-1deg) translateY(0); } to { transform: rotate(2deg) translateY(7px); } }
+@keyframes hills-cloud { from { transform: translateX(-20px); } to { transform: translateX(25px); } }
+@keyframes hills-guests { from { transform: rotate(-.35deg) translateY(0); } to { transform: rotate(.35deg) translateY(-3px); } }
+@keyframes hills-petal { 0% { transform: translate3d(0,-10px,0) rotate(0); opacity: 0; } 8% { opacity: .85; } 90% { opacity: .7; } 100% { transform: translate3d(70px,110vh,0) rotate(320deg); opacity: 0; } }
+@keyframes hills-arrow { 50% { transform: translateY(5px); } }
+
+@media (max-width: 767px) {
+  .hills-hero { min-height: 690px; max-height: 1100px; }
+  .hills-hero-art, .hills-opening-video { object-position: 50% center; }
+  .hills-hero-copy { top: 23%; bottom: 22%; left: 21%; right: 16%; }
+  .hills-names { font-size: 47px; margin-bottom: 18px; }
+  .hills-invite { font-size: 8px; letter-spacing: .12em; }
+  .hills-venue-label { font-size: 8px; letter-spacing: .12em; }
+  .hills-venue { font-size: 20px; line-height: 1.3; max-width: 200px; }
+  .hills-date { margin-top: 17px; margin-bottom: 7px; }
+  .hills-day { font-size: 44px; }
+  .hills-month, .hills-year { font-size: 10px; }
+  .hills-date::before, .hills-date::after { width: 38px; height: 38px; }
+  .hills-date::before { right: calc(100% + 12px); }
+  .hills-date::after { left: calc(100% + 12px); }
+  .hills-branch { width: 240px; }
+  .hills-branch-top { left: -80px; top: -30px; }
+  .hills-branch-bottom { left: -85px; bottom: -38px; width: 220px; }
+  .hills-cloud-one { width: 220px; right: -90px; top: -18px; }
+  .hills-cloud-two { width: 170px; top: 14%; right: -95px; }
+  .hills-open-caption { font-size: 22px; min-width: 240px; }
+  .hills-open-hint { font-size: 8px; min-width: 240px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto !important; }
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+  .hills-floating-petal { display: none; }
+}
+
+/* RSVP Card Corner Flowers & Text Legibility */
+.hills-rsvp-badge {
+  position: absolute !important;
+  left: 50% !important;
+  top: 0 !important;
+  transform: translate(-50%, -50%) !important;
+  z-index: 20 !important;
+  white-space: nowrap !important;
+}
+
+.hills-rsvp-flower-tr {
+  pointer-events: none;
+  position: absolute;
+  top: -46px;
+  right: -24px;
+  z-index: 1;
+  width: 118px;
+  max-width: 32vw;
+  user-select: none;
+}
+@media (min-width: 768px) {
+  .hills-rsvp-flower-tr {
+    top: -55px;
+    right: -28px;
+    width: 180px;
+    max-width: 220px;
+  }
+}
+
+.hills-rsvp-flower-tl {
+  pointer-events: none;
+  position: absolute;
+  top: -24px;
+  left: -26px;
+  z-index: 1;
+  width: 95px;
+  max-width: 26vw;
+  user-select: none;
+}
+@media (min-width: 768px) {
+  .hills-rsvp-flower-tl {
+    top: -34px;
+    left: -32px;
+    width: 125px;
+    max-width: 150px;
+  }
+}
+
+.hills-rsvp-flower-bl {
+  pointer-events: none;
+  position: absolute;
+  bottom: -34px;
+  left: -28px;
+  z-index: 1;
+  width: 135px;
+  max-width: 36vw;
+  user-select: none;
+}
+@media (min-width: 768px) {
+  .hills-rsvp-flower-bl {
+    bottom: -46px;
+    left: -36px;
+    width: 185px;
+    max-width: 210px;
+  }
+}
+
+#rsvp .border-olive\/60.bg-secondary\/70,
+#rsvp .hills-rsvp-card {
+  position: relative;
+  overflow: visible;
+}
+
+#rsvp form {
+  position: relative;
+  z-index: 10;
+}
+
+#rsvp form label,
+#rsvp form input,
+#rsvp form textarea,
+#rsvp form button,
+#rsvp form [role="radiogroup"],
+#rsvp form [class*="font-body"],
+#rsvp form [class*="font-display"],
+#rsvp form [class*="font-script"] {
+  position: relative;
+  z-index: 10;
+}
+
+/* Smooth staggered scroll-reveal (GPU-composited via independent translate/scale) */
+.sr-root.sr-active .sr-item[data-sr='out'] {
+  opacity: 0;
+  will-change: opacity, translate, scale;
+}
+.sr-root.sr-active .sr-item[data-sr='out']:not([data-sr-fade='true']) {
+  translate: var(--sr-x, 0px) var(--sr-y, 18px);
+  scale: var(--sr-scale, 1);
+}
+.sr-root.sr-active .sr-item[data-sr='in'] {
+  will-change: opacity, translate, scale;
+  transition:
+    opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1) var(--sr-delay, 0ms),
+    translate 0.8s cubic-bezier(0.22, 1, 0.36, 1) var(--sr-delay, 0ms),
+    scale 0.8s cubic-bezier(0.22, 1, 0.36, 1) var(--sr-delay, 0ms);
+}
+.sr-root.sr-active .sr-item[data-sr='out']:focus-within {
+  opacity: 1;
+  transition: none;
+}
+.sr-root.sr-active .sr-item[data-sr='out']:not([data-sr-fade='true']):focus-within {
+  translate: none;
+  scale: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .sr-root .sr-item[data-sr='out'] {
+    opacity: 1;
+    translate: none;
+    scale: 1;
+    will-change: auto;
+  }
+  .sr-root .sr-item[data-sr='in'] {
+    transition: none;
+    will-change: auto;
+  }
+}
+
+
+/* Opening Personalized Guest Label */
+.hills-open-guest {
+  background: #fff6e9ed;
+  min-width: 280px;
+  padding: 12px 24px 0;
+  border-radius: 4px 4px 0 0;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.06);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+.hills-open-guest + .hills-open-caption {
+  border-radius: 0;
+  padding-top: 8px;
+}
+.hills-open-guest-prefix {
+  font-size: 9px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: #8d5367;
+}
+.hills-open-guest-name {
+  font-family: var(--font-display);
+  font-size: 16px;
+  color: #4b3640;
+  letter-spacing: 0.04em;
+}
+@media (max-width: 767px) {
+  .hills-open-guest { min-width: 240px; padding: 10px 18px 0; }
+  .hills-open-guest-name { font-size: 15px; }
+}
+
+/* Couple Section (No Photo) */
+.hills-couple-section {
+  position: relative;
+  padding: 5.5rem 1.5rem 340px;
+  overflow: hidden;
+  text-align: center;
+}
+@media (min-width: 768px) {
+  .hills-couple-section {
+    padding: 7rem 1.5rem 430px;
+  }
+}
+.hills-couple-person {
+  max-width: 30rem;
+  margin-left: auto;
+  margin-right: auto;
+}
+.hills-couple-fullname {
+  font-family: var(--font-display);
+  font-size: clamp(1.75rem, 5vw, 2.75rem);
+  line-height: 1.22;
+  color: hsl(var(--foreground));
+}
+.hills-couple-parents {
+  font-family: var(--font-body);
+  font-size: 0.9375rem;
+  line-height: 1.65;
+  color: hsl(var(--olive));
+  margin-top: 0.5rem;
+}
+@media (min-width: 768px) {
+  .hills-couple-parents { font-size: 1.0625rem; }
+}
+.hills-couple-amp {
+  font-family: var(--font-hand);
+  font-size: 2.25rem;
+  line-height: 1;
+  color: hsl(var(--olive));
+  margin: 1.75rem 0;
+  display: inline-block;
+}
+
+/* Dress Code Hitam */
+.hills-dress-section {
+  position: relative;
+  padding: 4.5rem 1.5rem 4.5rem;
+  overflow: hidden;
+  text-align: center;
+}
+.hills-dress-swatches {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  margin: 1.75rem auto 1.25rem;
+}
+.hills-dress-swatch {
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 9999px;
+  border: 2px solid rgba(141, 83, 103, 0.35);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.14);
+}
+.hills-dress-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.45rem 1.25rem;
+  border: 1px solid hsl(var(--olive) / 0.45);
+  background: hsl(var(--secondary) / 0.65);
+  border-radius: 9999px;
+  font-family: var(--font-body);
+  font-size: 0.75rem;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: hsl(var(--olive));
+  margin-bottom: 1rem;
+}
+
+/* Song / Spotify Section & Floating Player */
+.hills-song-section {
+  position: relative;
+  padding: 3rem 1.5rem 4.5rem;
+  text-align: center;
+}
+.hills-song-card {
+  max-width: 34rem;
+  margin: 0 auto;
+  border: 1px solid hsl(var(--olive) / 0.4);
+  background: hsl(var(--secondary) / 0.55);
+  padding: 2rem 1.25rem;
+  box-shadow: 0 10px 30px -12px rgba(98, 62, 78, 0.14);
+}
+@media (min-width: 768px) {
+  .hills-song-card { padding: 2.5rem 2rem; }
+}
+.hills-song-iframe {
+  width: 100%;
+  height: 152px;
+  border: 0;
+  border-radius: 12px;
+  display: block;
+}
+.hills-song-fab {
+  position: fixed;
+  bottom: 1.5rem;
+  right: 1.5rem;
+  z-index: 40;
+  width: 3rem;
+  height: 3rem;
+  border-radius: 9999px;
+  background: hsl(var(--secondary) / 0.94);
+  backdrop-filter: blur(6px);
+  border: 1px solid hsl(var(--olive) / 0.35);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.14);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: hsl(var(--primary));
+  transition: transform 0.25s ease, background-color 0.25s ease;
+}
+.hills-song-fab:hover {
+  transform: scale(1.08);
+  background: hsl(var(--secondary));
+}
+.hills-song-popover {
+  position: fixed;
+  bottom: 5.25rem;
+  right: 1.5rem;
+  z-index: 40;
+  width: min(320px, calc(100vw - 3rem));
+  padding: 0.75rem;
+  border-radius: 14px;
+  border: 1px solid hsl(var(--olive) / 0.35);
+  background: hsl(var(--background) / 0.98);
+  backdrop-filter: blur(8px);
+  box-shadow: 0 18px 42px rgba(75, 54, 64, 0.22);
+}
+
+/* Live Wishes & Blessings Wall */
+.hills-wishes-wrap {
+  max-width: 42rem;
+  margin: 4rem auto 0;
+  text-align: left;
+}
+.hills-wishes-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.875rem;
+  max-height: 26rem;
+  overflow-y: auto;
+  padding-right: 0.25rem;
+}
+.hills-wish-card {
+  border: 1px solid hsl(var(--olive) / 0.35);
+  background: hsl(var(--background) / 0.85);
+  padding: 1rem 1.25rem;
+}
+.hills-wish-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.5rem;
+}
+.hills-wish-author {
+  font-family: var(--font-display);
+  font-size: 1.0625rem;
+  color: hsl(var(--foreground));
+}
+.hills-wish-badge {
+  font-family: var(--font-body);
+  font-size: 0.65rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  padding: 0.2rem 0.6rem;
+  border: 1px solid hsl(var(--olive) / 0.45);
+  color: hsl(var(--olive));
+  border-radius: 9999px;
+}
+.hills-wish-message {
+  font-family: var(--font-body);
+  font-size: 0.9375rem;
+  line-height: 1.65;
+  color: hsl(var(--foreground) / 0.85);
+  white-space: pre-line;
+}
+.hills-wish-time {
+  margin-top: 0.5rem;
+  font-family: var(--font-body);
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  color: hsl(var(--foreground) / 0.5);
+}
+
+/* Celebration Section Overrides (explicit styles independent of precompiled Tailwind) */
+.hills-celebration-detail {
+  font-family: var(--font-body);
+  font-size: clamp(10.5px, 2.7vw, 12px);
+  line-height: 1.6;
+  color: hsl(var(--background) / 0.82);
+  white-space: pre-line;
+  margin: 8px auto 14px;
+  max-width: 100%;
+}
+@media (min-width: 768px) {
+  .hills-celebration-detail {
+    font-size: 15px;
+    margin: 12px auto 18px;
+  }
+}
+.hills-celebration-time {
+  font-family: var(--font-display);
+  font-size: 16px;
+  line-height: 1.5;
+  color: hsl(var(--background));
+  white-space: pre-line;
+}
+@media (min-width: 768px) {
+  .hills-celebration-time {
+    font-size: 23px;
+  }
+}
+.hills-maps-btn {
+  display: inline-block;
+  border: 1px solid hsl(var(--background) / 0.7);
+  background: transparent;
+  padding: 6px 14px;
+  font-family: var(--font-body);
+  font-size: 9px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: hsl(var(--background));
+  transition: color 0.3s ease, background-color 0.3s ease, border-color 0.3s ease;
+}
+.hills-maps-btn:hover {
+  border-color: hsl(var(--background));
+  background: hsl(var(--background));
+  color: hsl(var(--olive));
+}
+@media (min-width: 768px) {
+  .hills-maps-btn {
+    font-size: 10px;
+    padding: 7px 18px;
+  }
+}
