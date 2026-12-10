@@ -1,10 +1,13 @@
 // Konfigurasi Undangan Pernikahan — Riqi & Nanda (Tema: The Hills)
-// Untuk menghubungkan ke Google Sheet (10 kolom sesuai GEMINI.md), isi URL Web App Apps Script (…/exec) di `sheetEndpoint`.
-
 export const INVITATION_CONFIG = {
   theme: 'The Hills',
   slug: 'inv-riqi-nanda',
-  sheetEndpoint: '',
+
+  api: {
+    baseUrl: 'https://api.riungin.id',
+    eventSlug: 'riqi-nanda',
+    eventName: 'Riqi & Nanda',
+  },
 
   couple: {
     displayOrder: 'groom-first',
@@ -54,8 +57,7 @@ export const INVITATION_CONFIG = {
 
   music: {
     enabled: true,
-    title: 'No Me Platiques Más',
-    src: '/assets/wedding-hills-music.mp3?v=20261209',
+    src: '/assets/wedding-hills-music.mp3?v=20261210',
   },
 
   sections: {
@@ -92,24 +94,4 @@ export function getGoogleCalendarUrl() {
     `&location=${encodeURIComponent(location)}` +
     `&details=${encodeURIComponent(details)}`
   );
-}
-
-export function readGuestFromUrl() {
-  if (typeof window === 'undefined') {
-    return { name: '', uid: '', hasCustomName: false };
-  }
-  try {
-    const params = new URLSearchParams(window.location.search);
-    const rawName = params.get('to') || params.get('guest') || params.get('nama') || '';
-    const rawUid = params.get('uid') || '';
-    const cleanName = rawName.replace(/\+/g, ' ').trim();
-    const cleanUid = rawUid.trim();
-    return {
-      name: cleanName,
-      uid: cleanUid,
-      hasCustomName: Boolean(cleanName),
-    };
-  } catch {
-    return { name: '', uid: '', hasCustomName: false };
-  }
 }

@@ -586,3 +586,196 @@ img[src*='boda-indonesia'] { animation: hills-guests 9s ease-in-out infinite alt
     padding: 7px 18px;
   }
 }
+
+/* inv-lely-fitra Pop Animation for Long Texts */
+.anim-word {
+  display: inline-block;
+  white-space: nowrap;
+}
+.anim-unit {
+  display: inline-block;
+  padding: 0.08em 0.1em;
+  margin: -0.08em -0.1em;
+}
+.anim-script-unit {
+  display: block;
+  padding: 0.28em 0.42em;
+  margin: -0.28em -0.42em;
+  transform-origin: center center;
+}
+.anim-ready [data-anim='pop'] .anim-unit {
+  opacity: 0;
+  transform: scale3d(0.35, 0.35, 1);
+}
+.anim-ready [data-anim='pop'][data-anim-gran='script'] .anim-script-unit {
+  opacity: 0;
+  transform: translate3d(0, 14px, 0) scale3d(0.88, 0.88, 1);
+}
+.anim-ready [data-anim='pop'].is-inview .anim-unit {
+  animation: textPop var(--unit-dur, 740ms) cubic-bezier(0.22, 1, 0.36, 1) calc(var(--anim-delay, 0ms) + var(--unit-delay, 0ms)) both;
+}
+.anim-ready [data-anim='pop'][data-anim-gran='script'].is-inview .anim-script-unit {
+  animation: scriptPop var(--unit-dur, 920ms) cubic-bezier(0.22, 1, 0.36, 1) calc(var(--anim-delay, 0ms) + var(--unit-delay, 0ms)) both;
+}
+.anim-ready [data-anim='pop'].is-anim-done .anim-unit {
+  animation: none;
+  opacity: 1;
+  transform: none;
+}
+@keyframes textPop {
+  0% {
+    opacity: 0;
+    transform: scale3d(0.35, 0.35, 1);
+  }
+  52% {
+    opacity: 1;
+    transform: scale3d(1.08, 1.08, 1);
+  }
+  78% {
+    opacity: 1;
+    transform: scale3d(0.98, 0.98, 1);
+  }
+  100% {
+    opacity: 1;
+    transform: scale3d(1, 1, 1);
+  }
+}
+@keyframes scriptPop {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0) scale3d(0.88, 0.88, 1);
+  }
+  65% {
+    opacity: 1;
+    transform: translate3d(0, -2px, 0) scale3d(1.03, 1.03, 1);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale3d(1, 1, 1);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .anim-ready [data-anim='pop'].is-inview .anim-unit {
+    animation: none !important;
+  }
+  .anim-ready [data-anim='pop'] .anim-unit {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}
+
+/* Private Mode / Access Fallback Screen (The Hills Aesthetic) */
+.hills-fallback-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  min-height: 100svh;
+  background: #fbf1e9;
+  color: hsl(var(--foreground));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 2.5rem 1.25rem;
+  text-align: center;
+}
+.hills-fallback-card {
+  position: relative;
+  z-index: 10;
+  width: 100%;
+  max-width: 28rem;
+  margin: auto 0;
+  padding: 2.5rem 1.75rem;
+  border: 1px solid hsl(var(--olive) / 0.45);
+  background: hsl(var(--secondary) / 0.65);
+  box-shadow: 0 18px 42px rgba(75, 54, 64, 0.12);
+}
+@media (min-width: 640px) {
+  .hills-fallback-card { padding: 3rem 2.5rem; }
+}
+.hills-fallback-badge {
+  display: inline-block;
+  border: 1px solid hsl(var(--olive) / 0.45);
+  background: hsl(var(--background) / 0.9);
+  padding: 0.35rem 1rem;
+  border-radius: 9999px;
+  font-family: var(--font-body);
+  font-size: 10px;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: hsl(var(--olive));
+}
+.hills-fallback-title {
+  font-family: var(--font-display);
+  font-size: clamp(1.75rem, 5vw, 2.35rem);
+  line-height: 1.2;
+  color: hsl(var(--foreground));
+  margin-top: 1.25rem;
+}
+.hills-fallback-desc {
+  font-family: var(--font-body);
+  font-size: 0.95rem;
+  line-height: 1.7;
+  color: hsl(var(--foreground) / 0.85);
+  margin-top: 1rem;
+}
+.hills-fallback-hint {
+  font-family: var(--font-body);
+  font-size: 0.82rem;
+  line-height: 1.6;
+  color: hsl(var(--olive));
+  border: 1px solid hsl(var(--olive) / 0.25);
+  background: hsl(var(--background) / 0.7);
+  padding: 0.75rem 1rem;
+  margin-top: 1.25rem;
+}
+.hills-fallback-btn {
+  display: inline-block;
+  margin-top: 1.5rem;
+  border: 1px solid hsl(var(--olive));
+  background: hsl(var(--olive));
+  color: hsl(var(--background));
+  padding: 0.7rem 1.75rem;
+  font-family: var(--font-body);
+  font-size: 11px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  transition: opacity 0.25s ease;
+}
+.hills-fallback-btn:hover { opacity: 0.9; }
+.hills-fallback-footer {
+  position: relative;
+  z-index: 10;
+  margin-top: 1.75rem;
+  font-family: var(--font-body);
+  font-size: 11px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: hsl(var(--foreground) / 0.55);
+}
+.hills-fallback-footer a {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  color: hsl(var(--olive));
+}
+.hills-fallback-footer a:hover { color: hsl(var(--foreground)); }
+
+/* Riungin Credit under RSVP / Wishes */
+.hills-riungin-credit {
+  margin-top: 2rem;
+  text-align: center;
+  font-family: var(--font-body);
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  color: hsl(var(--foreground) / 0.55);
+}
+.hills-riungin-credit a {
+  color: hsl(var(--olive));
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.hills-riungin-credit a:hover {
+  color: hsl(var(--foreground));
+}

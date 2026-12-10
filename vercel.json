@@ -1,0 +1,8 @@
+{
+  "rewrites": [
+    {
+      "source": "/((?!assets/|src/|favicon\\.ico|og-envelope\\.jpg|marco-gifts-anim-alpha\\.webp).*)",
+      "destination": "/index.html"
+    }
+  ]
+}

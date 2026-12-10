@@ -1,10 +1,6 @@
-import { INVITATION_CONFIG, getGoogleCalendarUrl, readGuestFromUrl } from './config.js';
+import { INVITATION_CONFIG, getGoogleCalendarUrl } from './config.js?v=20261210';
+import { submitGuestRsvp } from './riungin-api.js?v=20261210';
 
-const STORAGE_RSVP_KEY = 'inv_riqi_nanda_rsvp_v1';
-const STORAGE_WISHES_KEY = 'inv_riqi_nanda_wishes_v1';
-
-// The original React and Motion instances are supplied by the retained Fresco runtime.
-// Keeping one runtime preserves the original scroll choreography and avoids duplicate React.
 export function HillsHero({ React: R, Motion: M, name1, name2, showText, onVideoEnded, language }) {
   const h = R.createElement;
   const reduced = useReducedMotion(R);
@@ -44,37 +40,99 @@ function useReducedMotion(R) {
   return reduced;
 }
 
-export function HillsOpening({ React: R, Motion: M, onEnter, onStartMusic, onShowHeroText }) {
+export function HillsAccessFallback({ React: R, status, errorMessage, onRetry }) {
+  const h = R.createElement;
+
+  const fallbackFooter = h('footer', { className: 'hills-fallback-footer' },
+    h('a', { href: 'https://riungin.id', target: '_blank', rel: 'noopener noreferrer' },
+      'Developed by ',
+      h('span', { className: 'font-semibold' }, 'riungin.id')
+    )
+  );
+
+  if (status === 'loading') {
+    return h('div', { className: 'hills-fallback-screen', role: 'status', 'aria-live': 'polite' },
+      h('img', { src: '/assets/petalo-crema.png', alt: '', 'aria-hidden': 'true', className: 'pointer-events-none absolute -left-4 top-8 w-20 opacity-75 select-none' }),
+      h('img', { src: '/assets/petalo-azul.png', alt: '', 'aria-hidden': 'true', className: 'pointer-events-none absolute -right-4 bottom-8 w-20 opacity-70 select-none' }),
+      h('div', { className: 'relative z-10 flex flex-col items-center gap-4' },
+        h('img', { src: '/assets/ramita-capullos.png', alt: '', 'aria-hidden': 'true', className: 'w-14 h-auto opacity-85 animate-pulse' }),
+        h('p', { className: 'font-display text-4xl md:text-5xl text-foreground' }, INVITATION_CONFIG.couple.shortNames),
+        h('p', { className: 'font-body text-xs uppercase tracking-[0.3em] text-olive' }, 'Memuat Undangan…')
+      ),
+      fallbackFooter
+    );
+  }
+
+  const copyMap = {
+    locked: {
+      badge: 'Akses Terbatas · Device Locked',
+      title: 'Undangan Privat',
+      desc: errorMessage || 'Undangan ini bersifat privat dan sudah dibuka di perangkat lain.',
+      hint: 'Jika Anda berganti perangkat atau membutuhkan akses ulang, silakan hubungi Riqi & Nanda untuk membuka kunci perangkat.',
+    },
+    not_found: {
+      badge: 'Tidak Ditemukan',
+      title: 'Data Tamu Tidak Ditemukan',
+      desc: errorMessage || 'Mohon maaf, kode tamu atau tautan undangan yang Anda gunakan tidak terdaftar.',
+      hint: 'Pastikan Anda membuka tautan lengkap yang dibagikan secara resmi oleh kedua mempelai.',
+    },
+    no_uid: {
+      badge: 'Undangan Privat',
+      title: 'Tautan Tidak Lengkap',
+      desc: errorMessage || 'Undangan pernikahan ini bersifat privat dan memerlukan kode tamu unik (UID) pada tautan URL.',
+      hint: 'Silakan buka tautan undangan lengkap yang dikirimkan langsung kepada Anda.',
+    },
+    error: {
+      badge: 'Terjadi Gangguan',
+      title: 'Gagal Memuat Undangan',
+      desc: errorMessage || 'Terjadi kendala saat menghubungi server undangan. Silakan periksa koneksi internet Anda.',
+      hint: 'Silakan coba muat ulang halaman ini dalam beberapa saat.',
+    },
+  };
+
+  const copy = copyMap[status] || copyMap.error;
+
+  return h('div', { className: 'hills-fallback-screen' },
+    h('img', { src: '/assets/petalo-crema.png', alt: '', 'aria-hidden': 'true', className: 'pointer-events-none absolute -left-4 top-8 w-20 opacity-75 select-none md:w-28' }),
+    h('img', { src: '/assets/petalo-azul.png', alt: '', 'aria-hidden': 'true', className: 'pointer-events-none absolute -right-4 bottom-8 w-20 opacity-70 select-none md:w-28' }),
+    h('article', { className: 'hills-fallback-card' },
+      h('span', { className: 'hills-fallback-badge' }, copy.badge),
+      h('h1', { className: 'hills-fallback-title' }, copy.title),
+      h('div', { 'aria-hidden': 'true', className: 'my-4 flex items-center justify-center gap-3' },
+        h('span', { className: 'h-px w-10 bg-olive/35' }),
+        h('span', { className: 'h-1.5 w-1.5 rotate-45 border border-olive/55' }),
+        h('span', { className: 'h-px w-10 bg-olive/35' })
+      ),
+      h('p', { className: 'hills-fallback-desc' }, copy.desc),
+      h('p', { className: 'hills-fallback-hint' }, copy.hint),
+      onRetry && h('button', { type: 'button', onClick: onRetry, className: 'hills-fallback-btn' }, 'Coba Lagi')
+    ),
+    fallbackFooter
+  );
+}
+
+export function HillsOpening({ React: R, Motion: M, guestName, onEnter, onStartMusic, onShowHeroText }) {
   const h = R.createElement;
   const [phase, setPhase] = R.useState('idle'); // 'idle' | 'playing' | 'fading' | 'done'
   const [buttonVisible, setButtonVisible] = R.useState(true);
   const [ivoryFade, setIvoryFade] = R.useState(false);
-  const [guest] = R.useState(() => readGuestFromUrl());
   const videoRef = R.useRef(null);
   const reduced = useReducedMotion(R);
   const transitionStarted = R.useRef(false);
   const fadeTimerRef = R.useRef(null);
 
-  // Seamless frame-to-frame transition with ivory fade
   const startTransition = R.useCallback(() => {
     if (transitionStarted.current) return;
     transitionStarted.current = true;
-
-    // 1. Activate ivory wash bloom
     setIvoryFade(true);
-
-    // 2. Reveal hero text slowly
     onShowHeroText?.();
     onEnter?.();
-
-    // 3. Fade out opening overlay to hero background seamlessly
     setPhase('fading');
     fadeTimerRef.current = window.setTimeout(() => {
       setPhase('done');
     }, reduced ? 50 : 1200);
   }, [onShowHeroText, onEnter, reduced]);
 
-  // Warm up video decoder on mount and clean up timer/playback on unmount
   R.useEffect(() => {
     const video = videoRef.current;
     if (video && video.readyState === 0) {
@@ -86,7 +144,6 @@ export function HillsOpening({ React: R, Motion: M, onEnter, onStartMusic, onSho
     };
   }, []);
 
-  // Frame-accurate transition trigger (requestVideoFrameCallback with rAF fallback)
   R.useEffect(() => {
     if (phase !== 'playing') return;
     const video = videoRef.current;
@@ -157,7 +214,6 @@ export function HillsOpening({ React: R, Motion: M, onEnter, onStartMusic, onSho
     }
   };
 
-  // Pause background hero/page animations while opening video covers viewport
   R.useEffect(() => {
     const isOpaque = phase === 'idle' || phase === 'playing';
     document.documentElement.classList.toggle('hills-opening-active', isOpaque);
@@ -170,6 +226,8 @@ export function HillsOpening({ React: R, Motion: M, onEnter, onStartMusic, onSho
   }, [phase]);
 
   if (phase === 'done') return null;
+
+  const displayGuest = guestName && guestName.trim() ? guestName.trim() : '';
 
   return h('div', {
     className: `hills-opening hills-opening-${phase}`,
@@ -208,9 +266,9 @@ export function HillsOpening({ React: R, Motion: M, onEnter, onStartMusic, onSho
       autoFocus: true,
       disabled: phase !== 'idle'
     },
-      guest.hasCustomName && h('div', { className: 'hills-open-guest' },
+      displayGuest && h('div', { className: 'hills-open-guest' },
         h('span', { className: 'hills-open-guest-prefix' }, 'Kepada Yth.'),
-        h('span', { className: 'hills-open-guest-name' }, guest.name)
+        h('span', { className: 'hills-open-guest-name' }, displayGuest)
       ),
       h('span', { className: 'hills-open-caption' }, INVITATION_CONFIG.couple.shortNames),
       h('span', { className: 'hills-open-hint' }, 'Ketuk untuk membuka undangan')
@@ -252,11 +310,14 @@ export function HillsQuote({ React: R, Motion: M }) {
         transition: { duration: 0.8, ease: 'easeOut' }
       },
         h('blockquote', {
+          'data-anim': 'pop',
+          'data-no-scroll-reveal': 'true',
           className: 'hills-quote-translation max-w-xl mx-auto px-4 text-balance text-lg md:text-2xl'
         }, `“${INVITATION_CONFIG.quote.text}”`),
 
         h('div', {
           'aria-hidden': 'true',
+          'data-anim-ornament': 'true',
           className: 'my-6 flex items-center justify-center gap-3'
         },
           h('span', { className: 'h-px w-12 bg-olive/35' }),
@@ -308,7 +369,11 @@ export function HillsCouple({ React: R, Motion: M }) {
       },
         h('h2', { className: 'font-display text-5xl md:text-7xl text-foreground mb-2' }, 'The Couple'),
         h('p', { className: 'font-body text-sm tracking-[0.25em] uppercase text-foreground/60 mb-4' }, 'Mempelai'),
-        h('p', { className: 'font-body text-[15px] md:text-base text-olive/90 max-w-md mx-auto leading-relaxed' },
+        h('p', {
+          'data-anim': 'pop',
+          'data-no-scroll-reveal': 'true',
+          className: 'font-body text-[15px] md:text-base text-olive/90 max-w-md mx-auto leading-relaxed'
+        },
           'Dengan memohon rahmat dan ridho Allah SWT, kami bermaksud menyelenggarakan pernikahan putra-putri kami:'
         )
       ),
@@ -321,13 +386,17 @@ export function HillsCouple({ React: R, Motion: M }) {
         className: 'hills-couple-person'
       },
         h('h3', { className: 'hills-couple-fullname' }, groom.fullName),
-        h('p', { className: 'hills-couple-parents' },
+        h('p', {
+          'data-anim': 'pop',
+          'data-no-scroll-reveal': 'true',
+          className: 'hills-couple-parents'
+        },
           `${groom.childLabel} ${groom.parents}`
         )
       ),
 
       h('div', { className: 'my-2' },
-        h('span', { className: 'hills-couple-amp' }, '&')
+        h('span', { className: 'hills-couple-amp', 'data-anim-ornament': 'true' }, '&')
       ),
 
       h(M.div, {
@@ -338,7 +407,11 @@ export function HillsCouple({ React: R, Motion: M }) {
         className: 'hills-couple-person'
       },
         h('h3', { className: 'hills-couple-fullname' }, bride.fullName),
-        h('p', { className: 'hills-couple-parents' },
+        h('p', {
+          'data-anim': 'pop',
+          'data-no-scroll-reveal': 'true',
+          className: 'hills-couple-parents'
+        },
           `${bride.childLabel} ${bride.parents}`
         )
       )
@@ -377,15 +450,19 @@ export function HillsDressCode({ React: R, Motion: M }) {
       transition: { duration: 0.6 },
       className: 'relative z-10 mx-auto max-w-xl'
     },
-      h('span', { className: 'hills-dress-badge' }, `Dress Code · ${dressCode.colorName}`),
+      h('span', { className: 'hills-dress-badge', 'data-anim-ornament': 'true' }, `Dress Code · ${dressCode.colorName}`),
       h('h2', { className: 'title-in-olive font-display text-5xl md:text-7xl mb-3' }, 'Dress Code'),
       h('p', { className: 'font-body text-sm tracking-[0.25em] uppercase text-olive mb-2' }, dressCode.subtitle),
       h('div', { className: 'hills-dress-swatches', 'aria-label': 'Palet warna hitam' },
-        h('span', { className: 'hills-dress-swatch', style: { backgroundColor: '#111111' }, title: 'Hitam Pekat' }),
-        h('span', { className: 'hills-dress-swatch', style: { backgroundColor: '#1f1e20' }, title: 'Charcoal Black' }),
-        h('span', { className: 'hills-dress-swatch', style: { backgroundColor: '#2d292b' }, title: 'Soft Black' })
+        h('span', { className: 'hills-dress-swatch', 'data-anim-ornament': 'true', style: { backgroundColor: '#111111' }, title: 'Hitam Pekat' }),
+        h('span', { className: 'hills-dress-swatch', 'data-anim-ornament': 'true', style: { backgroundColor: '#1f1e20' }, title: 'Charcoal Black' }),
+        h('span', { className: 'hills-dress-swatch', 'data-anim-ornament': 'true', style: { backgroundColor: '#2d292b' }, title: 'Soft Black' })
       ),
-      h('p', { className: 'font-body text-[15px] md:text-base text-olive max-w-md mx-auto leading-relaxed' },
+      h('p', {
+        'data-anim': 'pop',
+        'data-no-scroll-reveal': 'true',
+        className: 'font-body text-[15px] md:text-base text-olive max-w-md mx-auto leading-relaxed'
+      },
         dressCode.description
       )
     )
@@ -400,24 +477,7 @@ export function HillsSongFab() {
   return null;
 }
 
-function readLocalJson(key, fallback) {
-  try {
-    const raw = window.localStorage.getItem(key);
-    return raw ? JSON.parse(raw) : fallback;
-  } catch {
-    return fallback;
-  }
-}
-
-function writeLocalJson(key, value) {
-  try {
-    window.localStorage.setItem(key, JSON.stringify(value));
-  } catch {
-    // Ignore storage failures
-  }
-}
-
-function formatRelativeTime(iso) {
+function formatWishDate(iso) {
   if (!iso) return 'Baru saja';
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return iso;
@@ -473,41 +533,45 @@ function openWeddingCalendar() {
   window.open(getGoogleCalendarUrl(), '_blank', 'noopener,noreferrer');
 }
 
-export function HillsRsvpAndWishes({ React: R, Motion: M }) {
+export function HillsRsvpAndWishes({
+  React: R,
+  Motion: M,
+  guest,
+  uid,
+  deviceId,
+  isPreview,
+  wishes = [],
+  loadingWishes = false,
+  onRsvpSuccess,
+}) {
   const h = R.createElement;
-  const [guestInfo] = R.useState(() => readGuestFromUrl());
-  const [savedRsvp, setSavedRsvp] = R.useState(() => readLocalJson(STORAGE_RSVP_KEY, null));
-  const [wishes, setWishes] = R.useState(() => readLocalJson(STORAGE_WISHES_KEY, []));
-  const [editing, setEditing] = R.useState(() => !readLocalJson(STORAGE_RSVP_KEY, null));
+  const hasPreviousResponse = Boolean(guest && guest.rsvpStatus && guest.rsvpStatus !== 'pending');
 
-  const [displayName, setDisplayName] = R.useState(() => {
-    const existing = readLocalJson(STORAGE_RSVP_KEY, null);
-    return existing?.namaUcapan || existing?.namaTamu || guestInfo.name || '';
-  });
-  const [attendance, setAttendance] = R.useState(() => savedRsvp?.attendance || 'hadir');
-  const [pax, setPax] = R.useState(() => savedRsvp?.pax || 1);
-  const [message, setMessage] = R.useState(() => savedRsvp?.ucapan || '');
+  const [editing, setEditing] = R.useState(() => !hasPreviousResponse);
+  const [displayName, setDisplayName] = R.useState(() => (guest && guest.name) || '');
+  const [attendance, setAttendance] = R.useState(() =>
+    guest && guest.rsvpStatus === 'not_attending' ? 'not_attending' : 'attending'
+  );
+  const [pax, setPax] = R.useState(() => (guest && typeof guest.pax === 'number' && guest.pax > 0 ? guest.pax : 1));
+  const [message, setMessage] = R.useState(() => (guest && guest.rsvpMessage) || '');
   const [submitting, setSubmitting] = R.useState(false);
   const [errorText, setErrorText] = R.useState('');
+  const [confirmedStatus, setConfirmedStatus] = R.useState(() =>
+    hasPreviousResponse ? guest.rsvpStatus : null
+  );
 
-  // Sync live wishes from Google Apps Script endpoint if configured (supports deletions per GEMINI.md)
+  // Prefill from API guest data if already responded or loaded asynchronously
   R.useEffect(() => {
-    const endpoint = INVITATION_CONFIG.sheetEndpoint;
-    if (!endpoint) return;
-    let active = true;
-    fetch(`${endpoint}${endpoint.includes('?') ? '&' : '?'}action=wishes`)
-      .then((r) => (r.ok ? r.json() : null))
-      .then((data) => {
-        if (!active || !data) return;
-        const list = Array.isArray(data) ? data : Array.isArray(data.wishes) ? data.wishes : null;
-        if (list) {
-          setWishes(list);
-          writeLocalJson(STORAGE_WISHES_KEY, list);
-        }
-      })
-      .catch(() => {});
-    return () => { active = false; };
-  }, []);
+    if (!guest) return;
+    if (guest.name) setDisplayName(guest.name);
+    if (guest.rsvpStatus && guest.rsvpStatus !== 'pending') {
+      setAttendance(guest.rsvpStatus === 'not_attending' ? 'not_attending' : 'attending');
+      setPax(typeof guest.pax === 'number' && guest.pax > 0 ? guest.pax : 1);
+      if (guest.rsvpMessage) setMessage(guest.rsvpMessage);
+      setConfirmedStatus(guest.rsvpStatus);
+      setEditing(false);
+    }
+  }, [guest]);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -517,59 +581,45 @@ export function HillsRsvpAndWishes({ React: R, Motion: M }) {
       setErrorText('Mohon tuliskan nama Anda.');
       return;
     }
+
     setErrorText('');
     setSubmitting(true);
 
-    const nowIso = new Date().toISOString();
-    const originalGuestName = guestInfo.name || cleanName;
-    const record = {
-      uid: guestInfo.uid || savedRsvp?.uid || `local-${Date.now()}`,
-      namaTamu: originalGuestName,
-      namaUcapan: cleanName,
-      attendance,
-      statusKehadiran: attendance === 'hadir' ? 'Hadir' : 'Tidak Hadir',
-      pax: attendance === 'hadir' ? pax : 0,
-      ucapan: cleanMsg,
-      waktuKonfirmasi: nowIso,
+    const payload = {
+      uid: uid || (guest && guest.uid) || '',
+      name: cleanName,
+      deviceId,
+      rsvpStatus: attendance,
+      pax: attendance === 'attending' ? pax : 1,
+      rsvp_message: cleanMsg,
     };
 
-    try {
-      if (INVITATION_CONFIG.sheetEndpoint) {
-        await fetch(INVITATION_CONFIG.sheetEndpoint, {
-          method: 'POST',
-          mode: 'no-cors',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify(record),
-        });
-      }
-
-      setSavedRsvp(record);
-      writeLocalJson(STORAGE_RSVP_KEY, record);
-
-      if (cleanMsg) {
-        setWishes((prev) => {
-          const filtered = prev.filter((item) => item.uid !== record.uid);
-          const next = [
-            {
-              uid: record.uid,
-              name: cleanName,
-              status: record.statusKehadiran,
-              pax: record.pax,
-              message: cleanMsg,
-              createdAt: nowIso,
-            },
-            ...filtered,
-          ];
-          writeLocalJson(STORAGE_WISHES_KEY, next);
-          return next;
-        });
-      }
-      setEditing(false);
-    } catch {
-      setErrorText('Konfirmasi belum tersimpan. Silakan coba kembali.');
-    } finally {
-      setSubmitting(false);
+    let result;
+    if (isPreview) {
+      result = { success: true };
+    } else {
+      result = await submitGuestRsvp(payload);
     }
+
+    setSubmitting(false);
+
+    if (!result.success) {
+      setErrorText(result.error || 'Konfirmasi belum tersimpan. Silakan coba kembali.');
+      return;
+    }
+
+    if (typeof window !== 'undefined' && window.ttq) {
+      window.ttq.track('CompleteRegistration', { content_name: 'RSVP' });
+    }
+
+    setConfirmedStatus(attendance);
+    setEditing(false);
+    await onRsvpSuccess?.({
+      name: cleanName,
+      rsvpStatus: attendance,
+      pax: payload.pax,
+      rsvpMessage: cleanMsg,
+    });
   };
 
   const stepLabel = (num, label) =>
@@ -599,18 +649,18 @@ export function HillsRsvpAndWishes({ React: R, Motion: M }) {
         transition: { duration: 0.7, delay: 0.1, ease: 'easeOut' },
         className: 'hills-rsvp-card relative border px-6 pt-10 text-center md:px-10 md:pt-12 pb-8 md:pb-12 border-olive/60 bg-secondary/70 mt-12 md:mt-16'
       },
-        h('span', { className: 'hills-rsvp-badge border border-olive/60 bg-background px-3 py-[6px] font-body text-[9px] uppercase tracking-[0.22em] text-olive md:px-5 md:py-2 md:text-[11px] md:tracking-[0.26em]' }, 'RSVP'),
+        h('span', { 'data-anim-ornament': 'true', className: 'hills-rsvp-badge border border-olive/60 bg-background px-3 py-[6px] font-body text-[9px] uppercase tracking-[0.22em] text-olive md:px-5 md:py-2 md:text-[11px] md:tracking-[0.26em]' }, 'RSVP'),
         h('img', { src: '/assets/rama-floral.png', alt: '', 'aria-hidden': 'true', loading: 'lazy', className: 'hills-rsvp-flower-tr' }),
         h('img', { src: '/assets/flor-son-bunyola.png', alt: '', 'aria-hidden': 'true', loading: 'lazy', className: 'hills-rsvp-flower-tl' }),
         h('img', { src: '/assets/flor-blanca.png', alt: '', 'aria-hidden': 'true', loading: 'lazy', className: 'hills-rsvp-flower-bl' }),
 
-        !editing && savedRsvp
+        !editing && confirmedStatus
           ? h('div', { className: 'relative z-10 py-4 text-center space-y-5' },
               h('h3', { className: 'font-display text-3xl md:text-4xl text-foreground' }, 'Terima Kasih'),
               h('p', { className: 'font-body text-base text-foreground/85 max-w-md mx-auto leading-relaxed' },
-                savedRsvp.attendance === 'hadir'
-                  ? `Terima kasih ${savedRsvp.namaUcapan}, kehadiran Anda (${savedRsvp.pax} tamu) telah tercatat. Sampai bertemu pada Sabtu, 9 Januari 2027.`
-                  : `Terima kasih atas kabar dan doa Anda, ${savedRsvp.namaUcapan}. Semoga kita dapat bertemu di kesempatan berikutnya.`
+                confirmedStatus === 'attending'
+                  ? `Terima kasih ${displayName}, konfirmasi Anda telah kami catat. Sampai bertemu pada Sabtu, 9 Januari 2027.`
+                  : `Terima kasih atas konfirmasi dan doa Anda, ${displayName}. Semoga kita dapat bertemu di kesempatan berikutnya.`
               ),
               h('div', { className: 'flex flex-wrap items-center justify-center gap-3 pt-2' },
                 h('button', {
@@ -643,8 +693,8 @@ export function HillsRsvpAndWishes({ React: R, Motion: M }) {
                 stepLabel('02', 'Apakah Anda akan hadir? *'),
                 h('div', { className: 'flex flex-col gap-3', role: 'radiogroup', 'aria-label': 'Konfirmasi Kehadiran' },
                   [
-                    { value: 'hadir', label: 'Dengan senang hati, saya hadir' },
-                    { value: 'tidak', label: 'Maaf, saya belum dapat hadir' },
+                    { value: 'attending', label: 'Dengan senang hati, saya hadir' },
+                    { value: 'not_attending', label: 'Maaf, saya belum dapat hadir' },
                   ].map((opt) =>
                     h('label', {
                       key: opt.value,
@@ -664,7 +714,7 @@ export function HillsRsvpAndWishes({ React: R, Motion: M }) {
                 )
               ),
 
-              attendance === 'hadir' && h('div', null,
+              attendance === 'attending' && h('div', null,
                 stepLabel('03', 'Jumlah Tamu yang Hadir'),
                 h('div', { className: 'inline-flex items-stretch border border-olive/70 bg-background/70' },
                   h('button', {
@@ -686,7 +736,7 @@ export function HillsRsvpAndWishes({ React: R, Motion: M }) {
               ),
 
               h('div', null,
-                stepLabel(attendance === 'hadir' ? '04' : '03', 'Ucapan & Doa untuk Mempelai'),
+                stepLabel(attendance === 'attending' ? '04' : '03', 'Ucapan & Doa untuk Mempelai'),
                 h('textarea', {
                   rows: 3,
                   maxLength: 500,
@@ -712,38 +762,46 @@ export function HillsRsvpAndWishes({ React: R, Motion: M }) {
           h('h3', { className: 'font-display text-3xl md:text-5xl text-foreground mb-1' }, 'Ucapan & Doa'),
           h('p', { className: 'font-body text-xs tracking-[0.24em] uppercase text-foreground/60' }, 'Wishes & Blessings')
         ),
-        wishes.length === 0
+        loadingWishes
           ? h('div', { className: 'hills-wish-card text-center' },
-              h('p', { className: 'hills-wish-message' }, 'Jadilah yang pertama menuliskan doa dan ucapan hangat untuk Riqi & Nanda.')
+              h('p', { className: 'hills-wish-message' }, 'Memuat ucapan & doa…')
             )
-          : h('div', { className: 'hills-wishes-list' },
-              wishes.map((w, idx) =>
-                h('article', { key: w.uid || idx, className: 'hills-wish-card' },
-                  h('div', { className: 'hills-wish-header' },
-                    h('span', { className: 'hills-wish-author' }, w.name),
-                    h('span', { className: 'hills-wish-badge' },
-                      w.status === 'Hadir' ? `Hadir · ${w.pax || 1} Tamu` : w.status || 'Doa Restu'
-                    )
-                  ),
-                  h('p', { className: 'hills-wish-message' }, w.message),
-                  h('p', { className: 'hills-wish-time' }, formatRelativeTime(w.createdAt))
-                )
+          : wishes.length === 0
+            ? h('div', { className: 'hills-wish-card text-center' },
+                h('p', { className: 'hills-wish-message' }, 'Jadilah yang pertama menuliskan doa dan ucapan hangat untuk Riqi & Nanda.')
               )
-            )
+            : h('div', { className: 'hills-wishes-list' },
+                wishes
+                  .filter((w) => (w.rsvp_message || w.message || '').trim())
+                  .map((w, idx) =>
+                    h('article', { key: `${w.name}-${idx}`, className: 'hills-wish-card' },
+                      h('div', { className: 'hills-wish-header' },
+                        h('span', { className: 'hills-wish-author' }, w.name)
+                      ),
+                      h('p', { className: 'hills-wish-message' }, w.rsvp_message || w.message),
+                      w.createdAt && h('p', { className: 'hills-wish-time' }, formatWishDate(w.createdAt))
+                    )
+                  )
+              ),
+        h('p', { className: 'hills-riungin-credit' },
+          'Buku Tamu & RSVP didukung oleh ',
+          h('a', { href: 'https://riungin.id', target: '_blank', rel: 'noopener noreferrer' }, 'riungin.id')
+        )
       )
     )
   );
 }
 
-// Smooth staggered scroll-reveal for all Wedding Hills sections below the hero
+// Pop Animation (inv-lely-fitra style for longer prose/phrases) + Scroll-Reveal for all texts & ornaments
 if (typeof window !== 'undefined' && 'IntersectionObserver' in window) {
   (() => {
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
     const EXCLUDE =
-      '[data-no-scroll-reveal], .hills-hero, .hills-opening, .hills-hero-petals, .hills-song-fab, .hills-song-popover, nav, dialog, [role="dialog"]';
-    const ATOMIC = 'button, a';
+      '[data-no-scroll-reveal], .hills-hero, .hills-opening, .hills-hero-petals, nav, dialog, [role="dialog"]';
+    const POP_EXCLUDE = '.hills-hero, .hills-opening, .hills-wish-card, .hills-riungin-credit, form, nav, dialog, [role="dialog"]';
     const TARGET = [
-      ATOMIC,
+      'button',
+      'a',
       'img',
       'svg',
       'h1',
@@ -756,10 +814,18 @@ if (typeof window !== 'undefined' && 'IntersectionObserver' in window) {
       'input',
       'select',
       'textarea',
+      '[data-anim-ornament]',
+      '.hills-dress-badge',
+      '.hills-dress-swatch',
+      '.hills-couple-amp',
+      '.hills-rsvp-badge',
+      '.hills-wish-card',
+      '.hills-riungin-credit',
     ].join(', ');
-    const ASSET = 'img, svg';
+    const ASSET = 'img, svg, [data-anim-ornament], .hills-dress-swatch';
 
-    let observer = null;
+    let srObserver = null;
+    let popObserver = null;
     let items = [];
     let attachedMain = null;
     const timers = new Set();
@@ -792,10 +858,62 @@ if (typeof window !== 'undefined' && 'IntersectionObserver' in window) {
       });
     };
 
+    const splitIntoPopWords = (el) => {
+      if (el.dataset.popInitialized === 'true') return;
+      el.dataset.popInitialized = 'true';
+      el.setAttribute('data-no-scroll-reveal', 'true');
+      el.classList.remove('sr-item');
+      delete el.dataset.sr;
+
+      const rawText = el.textContent || '';
+      if (!rawText.trim()) return;
+
+      const lines = rawText.split('\n');
+      const frag = document.createDocumentFragment();
+      const units = [];
+
+      lines.forEach((line, lineIdx) => {
+        if (lineIdx > 0) frag.appendChild(document.createElement('br'));
+        const tokens = line.split(/(\s+)/);
+        for (const token of tokens) {
+          if (!token) continue;
+          if (/^\s+$/.test(token)) {
+            frag.appendChild(document.createTextNode(token));
+          } else {
+            const wordSpan = document.createElement('span');
+            wordSpan.className = 'anim-unit';
+            wordSpan.textContent = token;
+            frag.appendChild(wordSpan);
+            units.push(wordSpan);
+          }
+        }
+      });
+
+      el.replaceChildren(frag);
+      if (!units.length) return;
+
+      const n = units.length;
+      const totalBudgetMs = Number(el.dataset.animDur || 1800);
+      const baseStagger = 110;
+      const baseDur = 760;
+      const rawDelays = units.map((_, i) => i * (baseStagger * (1 - 0.1 * Math.min(1, i / 200))));
+      const rawTotal = (rawDelays[n - 1] || 0) + baseDur;
+      const fitScale = rawTotal > totalBudgetMs ? totalBudgetMs / rawTotal : 1;
+      const unitDur = Math.max(420, Math.round(baseDur * fitScale));
+
+      units.forEach((span, i) => {
+        const d = Math.round(rawDelays[i] * fitScale);
+        span.style.setProperty('--unit-delay', `${d}ms`);
+        span.style.setProperty('--unit-dur', `${unitDur}ms`);
+      });
+      el.dataset.animTotalMs = String(Math.round((rawDelays[n - 1] || 0) * fitScale) + unitDur);
+    };
+
     const setup = () => {
       const main = document.querySelector('main');
       if (!main) return;
-      if (observer) observer.disconnect();
+      if (srObserver) srObserver.disconnect();
+      if (popObserver) popObserver.disconnect();
       clearTimers();
 
       const active =
@@ -803,15 +921,50 @@ if (typeof window !== 'undefined' && 'IntersectionObserver' in window) {
         !main.inert &&
         !document.documentElement.classList.contains('hills-opening-active');
 
+      document.documentElement.classList.toggle('anim-ready', active);
       main.classList.add('sr-root');
       main.classList.toggle('sr-active', active);
 
+      // Auto-tag long prose texts (such as Celebration address detail & Timeline intro) for inv-lely-fitra pop animation
+      main.querySelectorAll('p, blockquote').forEach((el) => {
+        if (el.closest(POP_EXCLUDE)) return;
+        if (!el.dataset.anim && (el.textContent || '').trim().length >= 38) {
+          el.dataset.anim = 'pop';
+          el.setAttribute('data-no-scroll-reveal', 'true');
+        }
+      });
+
+      const popEls = [...main.querySelectorAll('[data-anim="pop"]')];
+      popEls.forEach(splitIntoPopWords);
+
       if (!active) {
-        items.forEach((el) => {
-          el.dataset.sr = 'done';
-        });
+        items.forEach((el) => { el.dataset.sr = 'done'; });
+        popEls.forEach((el) => { el.classList.add('is-inview', 'is-anim-done'); });
         return;
       }
+
+      popObserver = new IntersectionObserver(
+        (entries) => {
+          for (const entry of entries) {
+            if (!entry.isIntersecting) continue;
+            const el = entry.target;
+            if (!el.classList.contains('is-inview')) {
+              el.classList.add('is-inview');
+              const totalMs = Number(el.dataset.animTotalMs || 1800) + 220;
+              const tid = window.setTimeout(() => {
+                timers.delete(tid);
+                el.classList.add('is-anim-done');
+              }, totalMs);
+              timers.add(tid);
+            }
+            popObserver.unobserve(el);
+          }
+        },
+        { threshold: 0.08, rootMargin: '0px 0px -24px 0px' }
+      );
+      popEls.forEach((el) => {
+        if (!el.classList.contains('is-anim-done')) popObserver.observe(el);
+      });
 
       const rootRect = main.getBoundingClientRect();
       const rootCenterX = rootRect.left + rootRect.width / 2;
@@ -875,7 +1028,7 @@ if (typeof window !== 'undefined' && 'IntersectionObserver' in window) {
       }
 
       items = selected;
-      observer = new IntersectionObserver(
+      srObserver = new IntersectionObserver(
         (entries) => {
           const entering = [];
           for (const entry of entries) {
@@ -895,7 +1048,7 @@ if (typeof window !== 'undefined' && 'IntersectionObserver' in window) {
         },
         { threshold: 0.04, rootMargin: '0px 0px -32px 0px' }
       );
-      items.forEach((el) => observer.observe(el));
+      items.forEach((el) => srObserver.observe(el));
 
       if (attachedMain !== main) {
         attachedMain = main;
