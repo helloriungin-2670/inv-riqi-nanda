@@ -769,7 +769,7 @@ if (typeof window !== 'undefined' && 'IntersectionObserver' in window) {
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
     const EXCLUDE =
       '[data-no-scroll-reveal], .hills-hero, .hills-opening, .hills-hero-petals, nav, dialog, [role="dialog"]';
-    const POP_EXCLUDE = '.hills-hero, .hills-opening, .hills-wish-card, .hills-riungin-credit, form, nav, dialog, [role="dialog"]';
+    const POP_EXCLUDE = '.hills-hero, .hills-opening, .hills-wish-card, .hills-riungin-credit, footer, form, nav, dialog, [role="dialog"]';
     const TARGET = [
       'button',
       'a',
@@ -831,6 +831,7 @@ if (typeof window !== 'undefined' && 'IntersectionObserver' in window) {
 
     const splitIntoPopWords = (el) => {
       if (el.dataset.popInitialized === 'true') return;
+      if (el.querySelector('a, button, input, select, textarea')) return;
       el.dataset.popInitialized = 'true';
       el.setAttribute('data-no-scroll-reveal', 'true');
       el.classList.remove('sr-item');
@@ -908,9 +909,10 @@ if (typeof window !== 'undefined' && 'IntersectionObserver' in window) {
       main.classList.add('sr-root');
       main.classList.toggle('sr-active', active);
 
-      // Auto-tag longer texts (>= 24 chars) for inv-lely-fitra pop animation
+      // Auto-tag longer texts (>= 24 chars) for inv-lely-fitra pop animation (never overwrite links/controls)
       main.querySelectorAll('p, blockquote').forEach((el) => {
         if (el.closest(POP_EXCLUDE)) return;
+        if (el.querySelector('a, button, input, select, textarea')) return;
         if (!el.dataset.anim && (el.textContent || '').trim().length >= 24) {
           el.dataset.anim = 'pop';
           el.setAttribute('data-no-scroll-reveal', 'true');
