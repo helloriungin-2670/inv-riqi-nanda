@@ -303,12 +303,7 @@ export function HillsQuote({ React: R, Motion: M }) {
       className: 'pointer-events-none absolute -right-4 bottom-4 z-0 w-14 select-none opacity-70 md:-right-2 md:bottom-8 md:w-20'
     }),
     h('div', { className: 'relative z-10 mx-auto max-w-2xl' },
-      h(M.div, {
-        initial: { opacity: 0, y: 18 },
-        whileInView: { opacity: 1, y: 0 },
-        viewport: { once: true, margin: '-60px' },
-        transition: { duration: 0.8, ease: 'easeOut' }
-      },
+      h('div', null,
         h('blockquote', {
           'data-anim': 'pop',
           'data-no-scroll-reveal': 'true',
@@ -360,13 +355,7 @@ export function HillsCouple({ React: R, Motion: M }) {
       )
     ),
     h('div', { className: 'relative z-10 mx-auto max-w-2xl' },
-      h(M.div, {
-        initial: { opacity: 0, y: 16 },
-        whileInView: { opacity: 1, y: 0 },
-        viewport: { once: true },
-        transition: { duration: 0.6 },
-        className: 'mb-10'
-      },
+      h('div', { className: 'mb-10' },
         h('h2', { className: 'font-display text-5xl md:text-7xl text-foreground mb-2' }, 'The Couple'),
         h('p', { className: 'font-body text-sm tracking-[0.25em] uppercase text-foreground/60 mb-4' }, 'Mempelai'),
         h('p', {
@@ -378,13 +367,7 @@ export function HillsCouple({ React: R, Motion: M }) {
         )
       ),
 
-      h(M.div, {
-        initial: { opacity: 0, y: 18 },
-        whileInView: { opacity: 1, y: 0 },
-        viewport: { once: true },
-        transition: { duration: 0.7, delay: 0.1 },
-        className: 'hills-couple-person'
-      },
+      h('div', { className: 'hills-couple-person' },
         h('h3', { className: 'hills-couple-fullname' }, groom.fullName),
         h('p', {
           'data-anim': 'pop',
@@ -399,13 +382,7 @@ export function HillsCouple({ React: R, Motion: M }) {
         h('span', { className: 'hills-couple-amp', 'data-anim-ornament': 'true' }, '&')
       ),
 
-      h(M.div, {
-        initial: { opacity: 0, y: 18 },
-        whileInView: { opacity: 1, y: 0 },
-        viewport: { once: true },
-        transition: { duration: 0.7, delay: 0.2 },
-        className: 'hills-couple-person'
-      },
+      h('div', { className: 'hills-couple-person' },
         h('h3', { className: 'hills-couple-fullname' }, bride.fullName),
         h('p', {
           'data-anim': 'pop',
@@ -419,7 +396,7 @@ export function HillsCouple({ React: R, Motion: M }) {
   );
 }
 
-export function HillsDressCode({ React: R, Motion: M }) {
+export function HillsDressCode({ React: R }) {
   const h = R.createElement;
   const { dressCode } = INVITATION_CONFIG;
   if (!dressCode.enabled) return null;
@@ -443,13 +420,7 @@ export function HillsDressCode({ React: R, Motion: M }) {
       loading: 'lazy',
       className: 'pointer-events-none absolute -right-4 bottom-8 z-0 w-14 select-none opacity-70 md:right-4 md:w-20'
     }),
-    h(M.div, {
-      initial: { opacity: 0, y: 20 },
-      whileInView: { opacity: 1, y: 0 },
-      viewport: { once: true },
-      transition: { duration: 0.6 },
-      className: 'relative z-10 mx-auto max-w-xl'
-    },
+    h('div', { className: 'relative z-10 mx-auto max-w-xl' },
       h('span', { className: 'hills-dress-badge', 'data-anim-ornament': 'true' }, `Dress Code · ${dressCode.colorName}`),
       h('h2', { className: 'title-in-olive font-display text-5xl md:text-7xl mb-3' }, 'Dress Code'),
       h('p', { className: 'font-body text-sm tracking-[0.25em] uppercase text-olive mb-2' }, dressCode.subtitle),
@@ -893,9 +864,9 @@ if (typeof window !== 'undefined' && 'IntersectionObserver' in window) {
       if (!units.length) return;
 
       const n = units.length;
-      const totalBudgetMs = Number(el.dataset.animDur || 1800);
-      const baseStagger = 110;
-      const baseDur = 760;
+      const totalBudgetMs = Number(el.dataset.animDur || 1650);
+      const baseStagger = 95;
+      const baseDur = 680;
       const rawDelays = units.map((_, i) => i * (baseStagger * (1 - 0.1 * Math.min(1, i / 200))));
       const rawTotal = (rawDelays[n - 1] || 0) + baseDur;
       const fitScale = rawTotal > totalBudgetMs ? totalBudgetMs / rawTotal : 1;
@@ -916,19 +887,31 @@ if (typeof window !== 'undefined' && 'IntersectionObserver' in window) {
       if (popObserver) popObserver.disconnect();
       clearTimers();
 
+      if (attachedMain !== main) {
+        attachedMain = main;
+        new MutationObserver(setup).observe(main, { attributes: true, attributeFilter: ['inert'] });
+        main.addEventListener('focusin', (e) => {
+          const item = e.target?.closest?.('.sr-item');
+          if (item && item.dataset.sr === 'out') {
+            item.style.setProperty('--sr-delay', '0ms');
+            item.dataset.sr = 'done';
+          }
+        });
+      }
+
       const active =
         !reducedMotion.matches &&
         !main.inert &&
         !document.documentElement.classList.contains('hills-opening-active');
 
-      document.documentElement.classList.toggle('anim-ready', active);
+      document.documentElement.classList.toggle('anim-ready', !reducedMotion.matches);
       main.classList.add('sr-root');
       main.classList.toggle('sr-active', active);
 
-      // Auto-tag long prose texts (such as Celebration address detail & Timeline intro) for inv-lely-fitra pop animation
+      // Auto-tag longer texts (>= 24 chars) for inv-lely-fitra pop animation
       main.querySelectorAll('p, blockquote').forEach((el) => {
         if (el.closest(POP_EXCLUDE)) return;
-        if (!el.dataset.anim && (el.textContent || '').trim().length >= 38) {
+        if (!el.dataset.anim && (el.textContent || '').trim().length >= 24) {
           el.dataset.anim = 'pop';
           el.setAttribute('data-no-scroll-reveal', 'true');
         }
@@ -937,9 +920,14 @@ if (typeof window !== 'undefined' && 'IntersectionObserver' in window) {
       const popEls = [...main.querySelectorAll('[data-anim="pop"]')];
       popEls.forEach(splitIntoPopWords);
 
-      if (!active) {
+      if (reducedMotion.matches) {
         items.forEach((el) => { el.dataset.sr = 'done'; });
         popEls.forEach((el) => { el.classList.add('is-inview', 'is-anim-done'); });
+        return;
+      }
+
+      if (!active) {
+        // Keep pop elements hidden until opening overlay clears and main becomes active
         return;
       }
 
@@ -950,7 +938,7 @@ if (typeof window !== 'undefined' && 'IntersectionObserver' in window) {
             const el = entry.target;
             if (!el.classList.contains('is-inview')) {
               el.classList.add('is-inview');
-              const totalMs = Number(el.dataset.animTotalMs || 1800) + 220;
+              const totalMs = Number(el.dataset.animTotalMs || 1650) + 220;
               const tid = window.setTimeout(() => {
                 timers.delete(tid);
                 el.classList.add('is-anim-done');
@@ -1049,18 +1037,6 @@ if (typeof window !== 'undefined' && 'IntersectionObserver' in window) {
         { threshold: 0.04, rootMargin: '0px 0px -32px 0px' }
       );
       items.forEach((el) => srObserver.observe(el));
-
-      if (attachedMain !== main) {
-        attachedMain = main;
-        new MutationObserver(setup).observe(main, { attributes: true, attributeFilter: ['inert'] });
-        main.addEventListener('focusin', (e) => {
-          const item = e.target?.closest?.('.sr-item');
-          if (item && item.dataset.sr === 'out') {
-            item.style.setProperty('--sr-delay', '0ms');
-            item.dataset.sr = 'done';
-          }
-        });
-      }
     };
 
     new MutationObserver(setup).observe(document.documentElement, {

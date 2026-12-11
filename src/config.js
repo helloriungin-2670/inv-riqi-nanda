@@ -57,7 +57,7 @@ export const INVITATION_CONFIG = {
 
   music: {
     enabled: true,
-    src: '/assets/wedding-hills-music.mp3?v=20261210',
+    src: '/assets/wedding-hills-music.mp3?v=20261211b',
   },
 
   sections: {

@@ -605,14 +605,15 @@ img[src*='boda-indonesia'] { animation: hills-guests 9s ease-in-out infinite alt
 }
 .anim-ready [data-anim='pop'] .anim-unit {
   opacity: 0;
-  transform: scale3d(0.35, 0.35, 1);
+  transform: translate3d(0, 8px, 0) scale3d(0.42, 0.42, 1);
+  transform-origin: center center;
 }
 .anim-ready [data-anim='pop'][data-anim-gran='script'] .anim-script-unit {
   opacity: 0;
   transform: translate3d(0, 14px, 0) scale3d(0.88, 0.88, 1);
 }
 .anim-ready [data-anim='pop'].is-inview .anim-unit {
-  animation: textPop var(--unit-dur, 740ms) cubic-bezier(0.22, 1, 0.36, 1) calc(var(--anim-delay, 0ms) + var(--unit-delay, 0ms)) both;
+  animation: textPop var(--unit-dur, 680ms) cubic-bezier(0.22, 1, 0.36, 1) calc(var(--anim-delay, 0ms) + var(--unit-delay, 0ms)) both;
 }
 .anim-ready [data-anim='pop'][data-anim-gran='script'].is-inview .anim-script-unit {
   animation: scriptPop var(--unit-dur, 920ms) cubic-bezier(0.22, 1, 0.36, 1) calc(var(--anim-delay, 0ms) + var(--unit-delay, 0ms)) both;
@@ -625,19 +626,19 @@ img[src*='boda-indonesia'] { animation: hills-guests 9s ease-in-out infinite alt
 @keyframes textPop {
   0% {
     opacity: 0;
-    transform: scale3d(0.35, 0.35, 1);
+    transform: translate3d(0, 8px, 0) scale3d(0.42, 0.42, 1);
   }
-  52% {
+  55% {
     opacity: 1;
-    transform: scale3d(1.08, 1.08, 1);
+    transform: translate3d(0, -2px, 0) scale3d(1.09, 1.09, 1);
   }
-  78% {
+  80% {
     opacity: 1;
-    transform: scale3d(0.98, 0.98, 1);
+    transform: translate3d(0, 0, 0) scale3d(0.98, 0.98, 1);
   }
   100% {
     opacity: 1;
-    transform: scale3d(1, 1, 1);
+    transform: translate3d(0, 0, 0) scale3d(1, 1, 1);
   }
 }
 @keyframes scriptPop {
