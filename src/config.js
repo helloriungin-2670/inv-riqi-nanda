@@ -1,4 +1,4 @@
-// Konfigurasi Undangan Pernikahan — Riqi & Nanda (Tema: The Hills)
+// Konfigurasi Undangan Pernikahan — Nanda & Riqi (Tema: The Hills)
 export const INVITATION_CONFIG = {
   theme: 'The Hills',
   slug: 'inv-riqi-nanda',
@@ -6,12 +6,12 @@ export const INVITATION_CONFIG = {
   api: {
     baseUrl: 'https://api.riungin.id',
     eventSlug: 'riqi-nanda',
-    eventName: 'Riqi & Nanda',
+    eventName: 'Nanda & Riqi',
   },
 
   couple: {
-    displayOrder: 'groom-first',
-    shortNames: 'Riqi & Nanda',
+    displayOrder: 'bride-first',
+    shortNames: 'Nanda & Riqi',
     groom: {
       shortName: 'Riqi',
       fullName: 'Fath Thaariq Ramadhan',
@@ -44,7 +44,7 @@ export const INVITATION_CONFIG = {
 
   quote: {
     text: 'Somewhere between two hearts, we found a forever worth choosing.',
-    attribution: 'Riqi & Nanda',
+    attribution: 'Nanda & Riqi',
   },
 
   dressCode: {
@@ -76,12 +76,12 @@ export const INVITATION_CONFIG = {
 };
 
 export function getGoogleCalendarUrl() {
-  const title = 'Pernikahan Riqi & Nanda';
+  const title = 'Pernikahan Nanda & Riqi';
   const dates = '20270109T170000/20270109T210000';
   const location = `${INVITATION_CONFIG.event.venueName}, ${INVITATION_CONFIG.event.venueAddress}`;
   const details =
-    `Pernikahan ${INVITATION_CONFIG.couple.groom.fullName} (Riqi) & ` +
-    `${INVITATION_CONFIG.couple.bride.fullName} (Nanda) di ${INVITATION_CONFIG.event.venueName}. ` +
+    `Pernikahan ${INVITATION_CONFIG.couple.bride.fullName} (Nanda) & ` +
+    `${INVITATION_CONFIG.couple.groom.fullName} (Riqi) di ${INVITATION_CONFIG.event.venueName}. ` +
     `Akad Nikah: ${INVITATION_CONFIG.event.akadTime} | Resepsi: ${INVITATION_CONFIG.event.resepsiTime}. ` +
     `Dress Code: ${INVITATION_CONFIG.dressCode.colorName}. ` +
     `Lokasi: ${INVITATION_CONFIG.event.mapsUrl}`;

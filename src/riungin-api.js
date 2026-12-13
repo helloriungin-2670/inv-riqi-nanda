@@ -1,5 +1,5 @@
 // Integrasi API riungin.id (Mode Privat & Siap Kunci 1 Perangkat)
-import { INVITATION_CONFIG } from './config.js?v=20261210';
+import { INVITATION_CONFIG } from './config.js?v=20261213';
 
 const BASE_API_URL = INVITATION_CONFIG.api.baseUrl;
 const EVENT_SLUG = INVITATION_CONFIG.api.eventSlug;

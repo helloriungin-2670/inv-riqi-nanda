@@ -1,5 +1,5 @@
-import { INVITATION_CONFIG, getGoogleCalendarUrl } from './config.js?v=20261210';
-import { submitGuestRsvp } from './riungin-api.js?v=20261210';
+import { INVITATION_CONFIG, getGoogleCalendarUrl } from './config.js?v=20261213';
+import { submitGuestRsvp } from './riungin-api.js?v=20261213';
 
 export function HillsHero({ React: R, Motion: M, name1, name2, showText, onVideoEnded, language }) {
   const h = R.createElement;
@@ -68,7 +68,7 @@ export function HillsAccessFallback({ React: R, status, errorMessage, onRetry })
       badge: 'Akses Terbatas · Device Locked',
       title: 'Undangan Privat',
       desc: errorMessage || 'Undangan ini bersifat privat dan sudah dibuka di perangkat lain.',
-      hint: 'Jika Anda berganti perangkat atau membutuhkan akses ulang, silakan hubungi Riqi & Nanda untuk membuka kunci perangkat.',
+      hint: 'Jika Anda berganti perangkat atau membutuhkan akses ulang, silakan hubungi Nanda & Riqi untuk membuka kunci perangkat.',
     },
     not_found: {
       badge: 'Tidak Ditemukan',
@@ -368,13 +368,13 @@ export function HillsCouple({ React: R, Motion: M }) {
       ),
 
       h('div', { className: 'hills-couple-person' },
-        h('h3', { className: 'hills-couple-fullname' }, groom.fullName),
+        h('h3', { className: 'hills-couple-fullname' }, bride.fullName),
         h('p', {
           'data-anim': 'pop',
           'data-no-scroll-reveal': 'true',
           className: 'hills-couple-parents'
         },
-          `${groom.childLabel} ${groom.parents}`
+          `${bride.childLabel} ${bride.parents}`
         )
       ),
 
@@ -383,13 +383,13 @@ export function HillsCouple({ React: R, Motion: M }) {
       ),
 
       h('div', { className: 'hills-couple-person' },
-        h('h3', { className: 'hills-couple-fullname' }, bride.fullName),
+        h('h3', { className: 'hills-couple-fullname' }, groom.fullName),
         h('p', {
           'data-anim': 'pop',
           'data-no-scroll-reveal': 'true',
           className: 'hills-couple-parents'
         },
-          `${bride.childLabel} ${bride.parents}`
+          `${groom.childLabel} ${groom.parents}`
         )
       )
     )
@@ -463,7 +463,7 @@ function formatWishDate(iso) {
 function openWeddingCalendar() {
   const ua = navigator.userAgent || '';
   if (/iPhone|iPad|iPod|Macintosh/i.test(ua) && !/Android/i.test(ua)) {
-    const summary = 'Pernikahan Riqi & Nanda';
+    const summary = 'Pernikahan Nanda & Riqi';
     const desc = `Akad Nikah ${INVITATION_CONFIG.event.akadTime} & Resepsi ${INVITATION_CONFIG.event.resepsiTime} di ${INVITATION_CONFIG.event.venueName}`;
     const loc = `${INVITATION_CONFIG.event.venueName}, ${INVITATION_CONFIG.event.venueAddress}`.replace(/,/g, '\\,');
     const ics = [
@@ -481,7 +481,7 @@ function openWeddingCalendar() {
       'END:STANDARD',
       'END:VTIMEZONE',
       'BEGIN:VEVENT',
-      'UID:wedding-riqi-nanda-20270109@riungin.id',
+      'UID:wedding-nanda-riqi-20270109@riungin.id',
       `DTSTAMP:${new Date().toISOString().replace(/[-:]/g, '').split('.')[0]}Z`,
       'DTSTART;TZID=Asia/Jakarta:20270109T170000',
       'DTEND;TZID=Asia/Jakarta:20270109T210000',
@@ -494,7 +494,7 @@ function openWeddingCalendar() {
     const blobUrl = URL.createObjectURL(new Blob([ics], { type: 'text/calendar;charset=utf-8' }));
     const a = document.createElement('a');
     a.href = blobUrl;
-    a.download = 'pernikahan-riqi-nanda.ics';
+    a.download = 'pernikahan-nanda-riqi.ics';
     document.body.appendChild(a);
     a.click();
     a.remove();
@@ -713,7 +713,7 @@ export function HillsRsvpAndWishes({
                   maxLength: 500,
                   value: message,
                   onChange: (e) => setMessage(e.target.value),
-                  placeholder: 'Tuliskan doa dan ucapan hangat Anda untuk Riqi & Nanda.',
+                  placeholder: 'Tuliskan doa dan ucapan hangat Anda untuk Nanda & Riqi.',
                   className: 'min-h-[110px] w-full rounded-none border border-olive/70 bg-background px-4 py-3 font-body text-sm placeholder:text-olive/50 focus-visible:outline-none focus-visible:border-olive md:text-base'
                 })
               ),
@@ -739,7 +739,7 @@ export function HillsRsvpAndWishes({
             )
           : wishes.length === 0
             ? h('div', { className: 'hills-wish-card text-center' },
-                h('p', { className: 'hills-wish-message' }, 'Jadilah yang pertama menuliskan doa dan ucapan hangat untuk Riqi & Nanda.')
+                h('p', { className: 'hills-wish-message' }, 'Jadilah yang pertama menuliskan doa dan ucapan hangat untuk Nanda & Riqi.')
               )
             : h('div', { className: 'hills-wishes-list' },
                 wishes

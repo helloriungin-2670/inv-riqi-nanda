@@ -20,7 +20,7 @@ export const id = {
 
   // Welcome
   'welcome.title': 'Welcome',
-  'welcome.text': 'Bersama keluarga, Riqi dan Nanda mengundang Anda untuk merayakan hari bahagia kami di IBS Food and Coffee.',
+  'welcome.text': 'Bersama keluarga, Nanda dan Riqi mengundang Anda untuk merayakan hari bahagia kami di IBS Food and Coffee.',
 
   // Events
   'events.title': 'The Celebration',
@@ -31,7 +31,7 @@ export const id = {
   'events.akadTime': 'Pukul 17.00 WIB',
   'events.resepsiLabel': 'Resepsi',
   'events.resepsiTime': 'Pukul 18.30 WIB',
-  'events.weddingLabel': 'Pernikahan Riqi & Nanda',
+  'events.weddingLabel': 'Pernikahan Nanda & Riqi',
   'events.weddingName1': 'IBS Food and Coffee',
   'events.weddingName2': 'Tangerang, Banten',
   'events.weddingDate': 'Sabtu, 9 Januari 2027',
@@ -70,7 +70,7 @@ export const id = {
   'rsvp.no': 'Maaf, saya belum dapat hadir',
   'rsvp.howMany': 'Jumlah Tamu yang Hadir',
   'rsvp.message': 'Ucapan & Doa untuk Mempelai',
-  'rsvp.messagePlaceholder': 'Tuliskan doa dan ucapan hangat Anda untuk Riqi & Nanda.',
+  'rsvp.messagePlaceholder': 'Tuliskan doa dan ucapan hangat Anda untuk Nanda & Riqi.',
   'rsvp.sending': 'Menyimpan…',
   'rsvp.send': 'Kirim Konfirmasi & Ucapan',
   'rsvp.error': 'Konfirmasi belum tersimpan. Silakan coba kembali.',
@@ -80,7 +80,7 @@ export const id = {
   // Wishes
   'wishes.title': 'Ucapan & Doa',
   'wishes.subtitle': 'Wishes & Blessings',
-  'wishes.empty': 'Jadilah yang pertama menuliskan doa dan ucapan hangat untuk Riqi & Nanda.',
+  'wishes.empty': 'Jadilah yang pertama menuliskan doa dan ucapan hangat untuk Nanda & Riqi.',
 
   // Confirmation
   'confirm.thankYou': 'Terima Kasih',
