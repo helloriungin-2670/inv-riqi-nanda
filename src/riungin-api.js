@@ -1,5 +1,5 @@
 // Integrasi API riungin.id (Mode Privat & Siap Kunci 1 Perangkat)
-import { INVITATION_CONFIG } from './config.js?v=20261226b';
+import { INVITATION_CONFIG } from './config.js?v=20261226c';
 
 const BASE_API_URL = INVITATION_CONFIG.api.baseUrl;
 const EVENT_SLUG = INVITATION_CONFIG.api.eventSlug;
@@ -65,58 +65,77 @@ export async function fetchGuestRsvp(uid, deviceId) {
 
   const cleanUid = uid.trim();
   const url = `${BASE_API_URL}/api/events/${EVENT_SLUG}/rsvp/${encodeURIComponent(cleanUid)}?deviceId=${encodeURIComponent(deviceId)}`;
+  const maxAttempts = 2;
 
-  try {
-    const res = await fetch(url, {
-      method: 'GET',
-      headers: {
-        Accept: 'application/json',
-        'x-device-id': deviceId,
-      },
-    });
+  for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+    const controller = typeof AbortController === 'function' ? new AbortController() : null;
+    const timeoutId = controller ? window.setTimeout(() => controller.abort(), 10000) : null;
 
-    const data = await res.json().catch(() => null);
-
-    if (res.status === 200 && data) {
-      return {
-        status: 'success',
-        guest: {
-          id: data.id,
-          uid: data.uid || cleanUid,
-          name: data.name || 'Tamu Undangan',
-          origin: data.origin || '',
-          rsvpStatus: data.rsvpStatus || 'pending',
-          pax: typeof data.pax === 'number' && data.pax > 0 ? data.pax : 1,
-          rsvpMessage: data.rsvpMessage || data.rsvp_message || '',
-          table: data.table || '',
+    try {
+      const res = await fetch(url, {
+        method: 'GET',
+        headers: {
+          Accept: 'application/json',
+          'x-device-id': deviceId,
         },
-      };
-    }
+        ...(controller ? { signal: controller.signal } : {}),
+      });
 
-    if (res.status === 403) {
+      if (timeoutId) window.clearTimeout(timeoutId);
+
+      const data = await res.json().catch(() => null);
+
+      if (res.status === 200 && data) {
+        return {
+          status: 'success',
+          guest: {
+            id: data.id,
+            uid: data.uid || cleanUid,
+            name: data.name || 'Tamu Undangan',
+            origin: data.origin || '',
+            rsvpStatus: data.rsvpStatus || 'pending',
+            pax: typeof data.pax === 'number' && data.pax > 0 ? data.pax : 1,
+            rsvpMessage: data.rsvpMessage || data.rsvp_message || '',
+            table: data.table || '',
+          },
+        };
+      }
+
+      if (res.status === 403) {
+        return {
+          status: 'locked',
+          code: data?.code || 'DEVICE_LOCKED',
+          error: data?.error || 'Undangan ini bersifat privat dan sudah dibuka di perangkat lain',
+        };
+      }
+
+      if (res.status === 404) {
+        return {
+          status: 'not_found',
+          error: data?.error || 'Data tamu tidak ditemukan',
+        };
+      }
+
+      if (res.status >= 500 && attempt < maxAttempts) {
+        await new Promise((r) => window.setTimeout(r, 600));
+        continue;
+      }
+
       return {
-        status: 'locked',
-        code: data?.code || 'DEVICE_LOCKED',
-        error: data?.error || 'Undangan ini bersifat privat dan sudah dibuka di perangkat lain',
+        status: 'error',
+        error: data?.error || `Terjadi kesalahan saat memuat data tamu (${res.status}).`,
       };
-    }
-
-    if (res.status === 404) {
+    } catch (err) {
+      if (timeoutId) window.clearTimeout(timeoutId);
+      if (attempt < maxAttempts) {
+        await new Promise((r) => window.setTimeout(r, 600));
+        continue;
+      }
       return {
-        status: 'not_found',
-        error: data?.error || 'Data tamu tidak ditemukan',
+        status: 'error',
+        error: (err && err.message) || 'Gagal menghubungi server undangan. Periksa koneksi internet Anda.',
       };
     }
-
-    return {
-      status: 'error',
-      error: data?.error || `Terjadi kesalahan saat memuat data tamu (${res.status}).`,
-    };
-  } catch (err) {
-    return {
-      status: 'error',
-      error: (err && err.message) || 'Gagal menghubungi server undangan. Periksa koneksi internet Anda.',
-    };
   }
 }
 

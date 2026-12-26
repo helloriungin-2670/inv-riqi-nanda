@@ -1,5 +1,4 @@
 {
-  "cleanUrls": true,
   "headers": [
     {
       "source": "/assets/(.*)",
@@ -35,7 +34,7 @@
   ],
   "rewrites": [
     {
-      "source": "/(.*)",
+      "source": "/((?!assets/|src/|favicon\\.ico|og-envelope\\.jpg|marco-gifts-anim-alpha\\.webp).*)",
       "destination": "/index.html"
     }
   ]
