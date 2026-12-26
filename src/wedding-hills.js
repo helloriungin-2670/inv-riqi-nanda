@@ -1,5 +1,5 @@
-import { INVITATION_CONFIG, getGoogleCalendarUrl } from './config.js?v=20261213';
-import { submitGuestRsvp } from './riungin-api.js?v=20261213';
+import { INVITATION_CONFIG, getGoogleCalendarUrl } from './config.js?v=20261226b';
+import { submitGuestRsvp } from './riungin-api.js?v=20261226';
 
 export function HillsHero({ React: R, Motion: M, name1, name2, showText, onVideoEnded, language }) {
   const h = R.createElement;

@@ -52,7 +52,7 @@ export const INVITATION_CONFIG = {
     colorName: 'Hitam',
     subtitle: 'All Black · Evening Attire',
     description:
-      'Dengan penuh hangat, kami mengundang Anda untuk mengenakan busana terbaik bernuansa hitam (Black Attire) agar suasana malam perayaan terasa serasi dan berkesan.',
+      'We’d love for everyone to wear black, but if you don’t have anything black, no worries at all! Feel free to wear whatever you like. Just come as you are and enjoy the night with us! ❤️',
   },
 
   music: {
