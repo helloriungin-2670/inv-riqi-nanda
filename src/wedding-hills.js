@@ -7,12 +7,12 @@ export function HillsHero({ React: R, Motion: M, name1, name2, showText, onVideo
   R.useEffect(() => { if (showText) onVideoEnded?.(); }, [showText, onVideoEnded]);
   const id = language === 'id';
   return h('section', { className: 'hills-hero', 'aria-label': id ? `Undangan pernikahan ${name1} dan ${name2}` : `${name1} and ${name2} wedding invitation` },
-    h('img', { className: 'hills-hero-art', src: '/assets/lembang-hero.jpg', alt: '', fetchPriority: 'high', decoding: 'async' }),
+    h('img', { className: 'hills-hero-art', src: '/assets/lembang-hero.webp', alt: '', fetchPriority: 'high', decoding: 'async' }),
     h('div', { className: `hills-hero-ivory-wash ${showText ? 'active' : ''}`, 'aria-hidden': true }),
-    h('img', { className: 'hills-cloud hills-cloud-one', src: '/assets/nubes-impasto.png', alt: '', decoding: 'async', 'aria-hidden': true }),
-    h('img', { className: 'hills-cloud hills-cloud-two', src: '/assets/nubes-impasto.png', alt: '', decoding: 'async', 'aria-hidden': true }),
-    h('img', { className: 'hills-branch hills-branch-top', src: '/assets/hydrangea-spray.webp', alt: '', decoding: 'async', 'aria-hidden': true }),
-    h('img', { className: 'hills-branch hills-branch-bottom', src: '/assets/hydrangea-spray.webp', alt: '', decoding: 'async', 'aria-hidden': true }),
+    h('img', { className: 'hills-cloud hills-cloud-one', src: '/assets/nubes-impasto.webp', alt: '', loading: 'lazy', decoding: 'async', 'aria-hidden': true }),
+    h('img', { className: 'hills-cloud hills-cloud-two', src: '/assets/nubes-impasto.webp', alt: '', loading: 'lazy', decoding: 'async', 'aria-hidden': true }),
+    h('img', { className: 'hills-branch hills-branch-top', src: '/assets/hydrangea-spray.webp', alt: '', loading: 'lazy', decoding: 'async', 'aria-hidden': true }),
+    h('img', { className: 'hills-branch hills-branch-bottom', src: '/assets/hydrangea-spray.webp', alt: '', loading: 'lazy', decoding: 'async', 'aria-hidden': true }),
     h(M.div, {
       className: 'hills-hero-copy',
       initial: { opacity: 0, y: reduced ? 0 : 20 },
@@ -25,7 +25,7 @@ export function HillsHero({ React: R, Motion: M, name1, name2, showText, onVideo
       h('p', { className: 'hills-venue-label' }, INVITATION_CONFIG.event.venueName.toUpperCase())
     ),
     h('button', { className: 'hills-scroll', 'aria-label': id ? 'Lihat undangan' : 'Explore invitation', onClick: () => document.getElementById('countdown')?.scrollIntoView({ behavior: reduced ? 'instant' : 'smooth' }) }, h('span', null, '↓')),
-    h('div', { className: 'hills-hero-petals', 'aria-hidden': true }, [0, 1, 2, 3, 4].map((i) => h('img', { key: i, className: 'hills-floating-petal', src: `/assets/petalo-${i % 3 + 1}.png`, alt: '', style: { left: `${12 + i * 19}%`, animationDelay: `${-i * 4}s`, animationDuration: `${17 + i * 2}s` } })))
+    h('div', { className: 'hills-hero-petals', 'aria-hidden': true }, [0, 1, 2, 3, 4].map((i) => h('img', { key: i, className: 'hills-floating-petal', src: `/assets/petalo-${i % 3 + 1}.webp`, alt: '', loading: 'lazy', decoding: 'async', style: { left: `${12 + i * 19}%`, animationDelay: `${-i * 4}s`, animationDuration: `${17 + i * 2}s` } })))
   );
 }
 
@@ -52,10 +52,10 @@ export function HillsAccessFallback({ React: R, status, errorMessage, onRetry })
 
   if (status === 'loading') {
     return h('div', { className: 'hills-fallback-screen', role: 'status', 'aria-live': 'polite' },
-      h('img', { src: '/assets/petalo-crema.png', alt: '', 'aria-hidden': 'true', className: 'pointer-events-none absolute -left-4 top-8 w-20 opacity-75 select-none' }),
-      h('img', { src: '/assets/petalo-azul.png', alt: '', 'aria-hidden': 'true', className: 'pointer-events-none absolute -right-4 bottom-8 w-20 opacity-70 select-none' }),
+      h('img', { src: '/assets/petalo-crema.webp', alt: '', width: 160, height: 163, fetchPriority: 'high', decoding: 'sync', 'aria-hidden': 'true', className: 'pointer-events-none absolute -left-4 top-8 w-20 opacity-75 select-none' }),
+      h('img', { src: '/assets/petalo-azul.webp', alt: '', width: 160, height: 129, decoding: 'async', 'aria-hidden': 'true', className: 'pointer-events-none absolute -right-4 bottom-8 w-20 opacity-70 select-none' }),
       h('div', { className: 'relative z-10 flex flex-col items-center gap-4' },
-        h('img', { src: '/assets/ramita-capullos.png', alt: '', 'aria-hidden': 'true', className: 'w-14 h-auto opacity-85 animate-pulse' }),
+        h('img', { src: '/assets/ramita-capullos.webp', alt: '', width: 120, height: 143, decoding: 'async', 'aria-hidden': 'true', className: 'w-14 h-auto opacity-85 animate-pulse' }),
         h('p', { className: 'font-display text-4xl md:text-5xl text-foreground' }, INVITATION_CONFIG.couple.shortNames),
         h('p', { className: 'font-body text-xs uppercase tracking-[0.3em] text-olive' }, 'Memuat Undangan…')
       ),
@@ -93,8 +93,8 @@ export function HillsAccessFallback({ React: R, status, errorMessage, onRetry })
   const copy = copyMap[status] || copyMap.error;
 
   return h('div', { className: 'hills-fallback-screen' },
-    h('img', { src: '/assets/petalo-crema.png', alt: '', 'aria-hidden': 'true', className: 'pointer-events-none absolute -left-4 top-8 w-20 opacity-75 select-none md:w-28' }),
-    h('img', { src: '/assets/petalo-azul.png', alt: '', 'aria-hidden': 'true', className: 'pointer-events-none absolute -right-4 bottom-8 w-20 opacity-70 select-none md:w-28' }),
+    h('img', { src: '/assets/petalo-crema.webp', alt: '', 'aria-hidden': 'true', className: 'pointer-events-none absolute -left-4 top-8 w-20 opacity-75 select-none md:w-28' }),
+    h('img', { src: '/assets/petalo-azul.webp', alt: '', 'aria-hidden': 'true', className: 'pointer-events-none absolute -right-4 bottom-8 w-20 opacity-70 select-none md:w-28' }),
     h('article', { className: 'hills-fallback-card' },
       h('span', { className: 'hills-fallback-badge' }, copy.badge),
       h('h1', { className: 'hills-fallback-title' }, copy.title),
@@ -243,7 +243,7 @@ export function HillsOpening({ React: R, Motion: M, guestName, onEnter, onStartM
       ref: videoRef,
       className: 'hills-opening-video',
       src: '/assets/lembang-opening.mp4?v=20261121',
-      poster: '/assets/lembang-envelope.jpg',
+      poster: '/assets/lembang-envelope.webp',
       playsInline: true,
       'webkit-playsinline': 'true',
       muted: true,
@@ -289,14 +289,14 @@ export function HillsQuote({ React: R, Motion: M }) {
     'aria-label': 'Kutipan Pembuka'
   },
     h('img', {
-      src: '/assets/petalo-crema.png',
+      src: '/assets/petalo-crema.webp',
       alt: '',
       'aria-hidden': 'true',
       loading: 'lazy',
       className: 'pointer-events-none absolute -left-4 top-4 z-0 w-16 select-none opacity-80 md:-left-2 md:top-8 md:w-24'
     }),
     h('img', {
-      src: '/assets/petalo-azul.png',
+      src: '/assets/petalo-azul.webp',
       alt: '',
       'aria-hidden': 'true',
       loading: 'lazy',
@@ -345,7 +345,7 @@ export function HillsCouple({ React: R, Motion: M }) {
         transition: { duration: 1.2 }
       },
         h(M.img, {
-          src: '/assets/nubes-impasto.png',
+          src: '/assets/nubes-impasto.webp',
           alt: '',
           animate: { x: [0, 18, -12, 0], y: [0, -6, 4, 0], scale: [1, 1.015, 1.005, 1] },
           transition: { duration: 24, repeat: Infinity, ease: 'easeInOut' },
@@ -407,14 +407,14 @@ export function HillsDressCode({ React: R }) {
     'aria-label': 'Dress Code'
   },
     h('img', {
-      src: '/assets/petalo-crema.png',
+      src: '/assets/petalo-crema.webp',
       alt: '',
       'aria-hidden': 'true',
       loading: 'lazy',
       className: 'pointer-events-none absolute -left-4 top-8 z-0 w-14 select-none opacity-75 md:left-4 md:w-20'
     }),
     h('img', {
-      src: '/assets/petalo-azul.png',
+      src: '/assets/petalo-azul.webp',
       alt: '',
       'aria-hidden': 'true',
       loading: 'lazy',
@@ -608,7 +608,7 @@ export function HillsRsvpAndWishes({
         transition: { duration: 0.7, ease: 'easeOut' },
         className: 'relative text-center'
       },
-        h('img', { src: '/assets/petalo-crema.png', alt: '', 'aria-hidden': 'true', loading: 'lazy', className: 'pointer-events-none absolute -left-[10px] -top-[21px] z-0 w-[60px] select-none md:-left-[16px] md:-top-[18px] md:w-[100px]' }),
+        h('img', { src: '/assets/petalo-crema.webp', alt: '', 'aria-hidden': 'true', loading: 'lazy', className: 'pointer-events-none absolute -left-[10px] -top-[21px] z-0 w-[60px] select-none md:-left-[16px] md:-top-[18px] md:w-[100px]' }),
         h('h2', { className: 'relative font-display text-5xl md:text-7xl text-foreground mb-3' }, 'RSVP'),
         h('p', { className: 'font-body text-sm tracking-[0.25em] uppercase text-foreground/70' }, 'Konfirmasi Kehadiran & Ucapan Doa')
       ),
@@ -621,9 +621,9 @@ export function HillsRsvpAndWishes({
         className: 'hills-rsvp-card relative border px-6 pt-10 text-center md:px-10 md:pt-12 pb-8 md:pb-12 border-olive/60 bg-secondary/70 mt-12 md:mt-16'
       },
         h('span', { 'data-anim-ornament': 'true', className: 'hills-rsvp-badge border border-olive/60 bg-background px-3 py-[6px] font-body text-[9px] uppercase tracking-[0.22em] text-olive md:px-5 md:py-2 md:text-[11px] md:tracking-[0.26em]' }, 'RSVP'),
-        h('img', { src: '/assets/rama-floral.png', alt: '', 'aria-hidden': 'true', loading: 'lazy', className: 'hills-rsvp-flower-tr' }),
-        h('img', { src: '/assets/flor-son-bunyola.png', alt: '', 'aria-hidden': 'true', loading: 'lazy', className: 'hills-rsvp-flower-tl' }),
-        h('img', { src: '/assets/flor-blanca.png', alt: '', 'aria-hidden': 'true', loading: 'lazy', className: 'hills-rsvp-flower-bl' }),
+        h('img', { src: '/assets/rama-floral.webp', alt: '', 'aria-hidden': 'true', loading: 'lazy', className: 'hills-rsvp-flower-tr' }),
+        h('img', { src: '/assets/flor-son-bunyola.webp', alt: '', 'aria-hidden': 'true', loading: 'lazy', className: 'hills-rsvp-flower-tl' }),
+        h('img', { src: '/assets/flor-blanca.webp', alt: '', 'aria-hidden': 'true', loading: 'lazy', className: 'hills-rsvp-flower-bl' }),
 
         !editing && confirmedStatus
           ? h('div', { className: 'relative z-10 py-4 text-center space-y-5' },

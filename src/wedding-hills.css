@@ -32,7 +32,7 @@ button:focus-visible, a:focus-visible { outline: 2px solid #8d5367; outline-offs
 .hills-ampersand { font-size: .5em; line-height: 1; margin: 8px 0; font-style: italic; }
 .hills-invite { font: 11px/1.8 var(--font-body); letter-spacing: .18em; }
 .hills-date { position: relative; display: flex; flex-direction: column; align-items: center; margin: 23px 0 15px; }
-.hills-date::before, .hills-date::after { content: ''; position: absolute; top: 14px; width: 58px; height: 46px; background: url('/assets/ramita-capullos.png') center/contain no-repeat; }
+.hills-date::before, .hills-date::after { content: ''; position: absolute; top: 14px; width: 58px; height: 46px; background: url('/assets/ramita-capullos.webp') center/contain no-repeat; }
 .hills-date::before { right: calc(100% + 25px); transform: rotate(-80deg); }
 .hills-date::after { left: calc(100% + 25px); transform: scaleX(-1) rotate(-80deg); }
 .hills-month, .hills-year { font-size: 12px; letter-spacing: .3em; text-transform: uppercase; }
